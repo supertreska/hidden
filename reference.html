@@ -1,0 +1,4557 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>Hidden × Бегунцы</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+html, body { margin: 0; padding: 0; background: #0A0A0B; }
+body { font-family: "Forma DJR", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+/* ============================================================
+   HIDDEN × БЕГУНЦЫ — STYLES
+   Все стили инкапсулированы внутри #hdn-app
+   ============================================================ */
+
+/* ============================================================
+   @font-face — Forma DJR + Ndot 47
+   ============================================================ */
+
+@font-face {
+  font-family: 'Forma DJR';
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: url('fonts/FormaDJRCyrillicText-ExtraLight-Testing.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Forma DJR';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('fonts/FormaDJRCyrillicText-Light-Testing.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Forma DJR';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/FormaDJRCyrillicText-Regular-Testing.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Forma DJR';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/FormaDJRCyrillicText-Medium-Testing.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Forma DJR';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/FormaDJRCyrillicText-Bold-Testing.otf') format('opentype');
+}
+
+/* Display — для крупных заголовков (H1) */
+@font-face {
+  font-family: 'Forma DJR Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/FormaDJRCyrillicDisplay-Regular-Testing.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Forma DJR Display';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/FormaDJRCyrillicDisplay-Medium-Testing.otf') format('opentype');
+}
+@font-face {
+  font-family: 'Forma DJR Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/FormaDJRCyrillicDisplay-Bold-Testing.otf') format('opentype');
+}
+
+/* Banner — для логотипа */
+@font-face {
+  font-family: 'Forma DJR Banner';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/FormaDJRCyrillicBanner-Bold-Testing.otf') format('opentype');
+}
+
+/* Ndot 47 — dot-matrix замена Share Tech Mono */
+@font-face {
+  font-family: 'Ndot 47';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/ndot-47-inspired-by-nothing.otf') format('opentype');
+}
+
+#hdn-app {
+  /* === Палитра Hidden === */
+  --night:    #101012;
+  --dark:     #1B1B1B;
+  --surface:  #222228;
+  --asphalt:  #BCBDB8;
+  --white:    #FFFFFF;
+  --morning:  #EEEFEA;
+  --breath:   #9FD3F5;
+
+  --breath-08: rgba(159, 211, 245, 0.08);
+  --breath-15: rgba(159, 211, 245, 0.15);
+  --breath-25: rgba(159, 211, 245, 0.25);
+  --breath-40: rgba(159, 211, 245, 0.40);
+  --border:    rgba(255, 255, 255, 0.08);
+  --border-md: rgba(255, 255, 255, 0.14);
+  --overlay:   rgba(16, 16, 18, 0.88);
+
+  --free-color: #59C88C;
+  --free-bg:    rgba(89, 200, 140, 0.12);
+
+  /* === Контейнер — резиновый === */
+  width: 100%;
+  max-width: 100%;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--night);
+  color: var(--white);
+  font-family: 'Forma DJR', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  position: relative;
+  overflow-x: hidden;
+  font-size: 16px;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+
+#hdn-app *,
+#hdn-app *::before,
+#hdn-app *::after {
+  box-sizing: border-box;
+}
+
+#hdn-app h1, #hdn-app h2, #hdn-app h3, #hdn-app p, #hdn-app ul {
+  margin: 0;
+  padding: 0;
+}
+
+#hdn-app ul { list-style: none; }
+
+#hdn-app button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+#hdn-app input,
+#hdn-app textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+#hdn-app a { color: inherit; text-decoration: none; }
+
+/* ============================================================
+   ТИПОГРАФИКА
+   ============================================================ */
+
+#hdn-app .t-h1 {
+  font: 700 42px/1.0 'Forma DJR Display', 'Forma DJR', sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--white);
+}
+
+#hdn-app .t-h2 {
+  font: 600 20px/1.15 'Forma DJR', 'Inter', sans-serif;
+  color: var(--white);
+}
+
+#hdn-app .t-label {
+  font: 400 12px/1.0 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+  letter-spacing: 0.02em;
+}
+
+#hdn-app .t-accent {
+  font: 600 14px/1.0 'Forma DJR', 'Inter', sans-serif;
+  color: var(--breath);
+}
+
+#hdn-app .t-body {
+  font: 400 15px/1.5 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+}
+
+#hdn-app .t-caption {
+  font: 400 12px/1.3 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+}
+
+#hdn-app .t-dot {
+  font: 400 28px/1.0 'Ndot 47', 'Share Tech Mono', monospace;
+  color: var(--breath);
+  letter-spacing: 0.05em;
+}
+
+#hdn-app .t-dot-md {
+  font: 400 20px/1.0 'Ndot 47', 'Share Tech Mono', monospace;
+  color: var(--breath);
+  letter-spacing: 0.05em;
+}
+
+#hdn-app .t-dot-xl {
+  font: 400 88px/1.0 'Ndot 47', 'Share Tech Mono', monospace;
+  color: var(--white);
+  letter-spacing: 0.04em;
+}
+
+#hdn-app .t-logo {
+  font: 700 italic 18px/1.0 'Forma DJR Banner', 'Forma DJR', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--white);
+}
+
+#hdn-app .t-strike {
+  color: var(--asphalt);
+  text-decoration: line-through;
+  font: 400 13px/1.0 'Forma DJR', 'Inter', sans-serif;
+}
+
+#hdn-app .underline { text-decoration: underline; }
+
+/* ============================================================
+   ЭКРАН-КОНТЕЙНЕР
+   ============================================================ */
+
+#hdn-app .screen {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  animation: screen-in 0.35s cubic-bezier(0.33, 1, 0.68, 1);
+  position: relative;
+}
+
+#hdn-app .screen.has-nav {
+  padding-bottom: 70px;
+}
+
+#hdn-app .screen-pad {
+  padding: 56px 20px 24px;
+}
+
+@keyframes screen-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ============================================================
+   КНОПКИ
+   ============================================================ */
+
+/* A. PRIMARY */
+#hdn-app .btn-primary {
+  width: 100%; height: 52px;
+  background: var(--breath);
+  color: var(--night);
+  border: none;
+  border-radius: 12px;
+  font: 600 15px/1.0 'Forma DJR', 'Inter', sans-serif;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: opacity 0.2s cubic-bezier(0.25,0.1,0.25,1), transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px;
+}
+#hdn-app .btn-primary:hover  { opacity: 0.88; }
+#hdn-app .btn-primary:active { transform: scale(0.97); opacity: 0.82; }
+#hdn-app .btn-primary:disabled {
+  background: var(--surface);
+  color: var(--asphalt);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* B. SECONDARY */
+#hdn-app .btn-secondary {
+  width: 100%; height: 52px;
+  background: transparent;
+  color: var(--white);
+  border: 1px solid var(--border-md);
+  border-radius: 12px;
+  font: 600 15px/1.0 'Forma DJR', 'Inter', sans-serif;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: border-color 0.2s cubic-bezier(0.25,0.1,0.25,1), transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px;
+}
+#hdn-app .btn-secondary:hover  { border-color: rgba(255, 255, 255, 0.3); background: rgba(255,255,255,0.03); }
+#hdn-app .btn-secondary:active { transform: scale(0.97); }
+
+/* C. GHOST */
+#hdn-app .btn-ghost {
+  height: 36px; padding: 0 16px;
+  background: transparent;
+  color: var(--breath);
+  border: 1px solid var(--breath-40);
+  border-radius: 8px;
+  font: 500 13px/1.0 'Forma DJR', 'Inter', sans-serif;
+  cursor: pointer;
+  transition: background 0.2s cubic-bezier(0.25,0.1,0.25,1), transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+  display: inline-flex; align-items: center; justify-content: center;
+  white-space: nowrap;
+  gap: 6px;
+}
+#hdn-app .btn-ghost:hover  { background: var(--breath-08); border-color: var(--breath); }
+#hdn-app .btn-ghost:active { transform: scale(0.96); }
+
+/* D. MUTED */
+#hdn-app .btn-muted {
+  height: 36px; padding: 0 16px;
+  background: transparent;
+  color: var(--asphalt);
+  border: 1px solid var(--border-md);
+  border-radius: 8px;
+  font: 500 13px/1.0 'Forma DJR', 'Inter', sans-serif;
+  cursor: pointer;
+  transition: border-color 0.2s cubic-bezier(0.25,0.1,0.25,1), transform 0.15s cubic-bezier(0.34,1.56,0.64,1);
+  display: inline-flex; align-items: center; justify-content: center;
+  white-space: nowrap;
+}
+#hdn-app .btn-muted:hover  { border-color: rgba(255, 255, 255, 0.22); color: var(--white); }
+#hdn-app .btn-muted:active { transform: scale(0.96); }
+
+/* E. PILL */
+#hdn-app .btn-pill,
+#hdn-app .btn-pill-off {
+  height: 34px; padding: 0 16px;
+  border-radius: 100px;
+  font: 500 13px/1.0 'Forma DJR', 'Inter', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  transition: all 0.15s;
+}
+#hdn-app .btn-pill {
+  background: var(--breath-15);
+  color: var(--breath);
+  border: 1px solid var(--breath-40);
+}
+#hdn-app .btn-pill-off {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--asphalt);
+  border: 1px solid var(--border);
+}
+#hdn-app .btn-pill:active,
+#hdn-app .btn-pill-off:active { transform: scale(0.95); }
+
+/* Большой pill для опроса */
+#hdn-app .btn-pill-lg,
+#hdn-app .btn-pill-lg-off {
+  width: 100%;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 100px;
+  font: 500 15px/1.0 'Forma DJR', 'Inter', sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  transition: all 0.15s;
+  text-align: left;
+}
+#hdn-app .btn-pill-lg {
+  background: var(--breath-15);
+  color: var(--breath);
+  border: 1px solid var(--breath-40);
+}
+#hdn-app .btn-pill-lg-off {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--white);
+  border: 1px solid var(--border-md);
+}
+#hdn-app .btn-pill-lg:active,
+#hdn-app .btn-pill-lg-off:active { transform: scale(0.99); }
+
+/* F. GO */
+#hdn-app .btn-go {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  background: var(--breath);
+  color: var(--night);
+  border: none;
+  font: 400 24px/1.0 'Ndot 47', 'Share Tech Mono', monospace;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  animation: go-pulse 2.5s ease-in-out infinite;
+  transition: transform 0.1s;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 500;
+}
+#hdn-app .btn-go:active { transform: scale(0.93); animation: none; }
+
+#hdn-app .btn-go-sm {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: var(--breath);
+  color: var(--night);
+  border: none;
+  font: 400 16px/1.0 'Ndot 47', 'Share Tech Mono', monospace;
+  letter-spacing: 0.10em;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  animation: go-pulse 2.5s ease-in-out infinite;
+  transition: transform 0.1s;
+  flex-shrink: 0;
+}
+#hdn-app .btn-go-sm:active { transform: scale(0.93); animation: none; }
+
+@keyframes go-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(159,211,245,0.0), 0 0 22px rgba(159,211,245,0.2); }
+  50%      { box-shadow: 0 0 0 8px rgba(159,211,245,0.06), 0 0 44px rgba(159,211,245,0.5); }
+}
+
+/* Nav GO */
+#hdn-app .nav-go {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--breath);
+  color: var(--night);
+  border: none;
+  font: 400 11px/1.0 'Ndot 47', 'Share Tech Mono', monospace;
+  letter-spacing: 0.08em;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.2s;
+  box-shadow: 0 0 20px rgba(159, 211, 245, 0.30);
+}
+#hdn-app .nav-go:active { transform: scale(0.92); }
+
+/* G. ICON */
+#hdn-app .btn-icon {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: rgba(16, 16, 18, 0.72);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--white);
+  font-size: 18px;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: background 0.15s, transform 0.1s;
+}
+#hdn-app .btn-icon:hover  { background: rgba(16, 16, 18, 0.90); }
+#hdn-app .btn-icon:active { transform: scale(0.92); }
+
+/* H. PAUSE */
+#hdn-app .btn-pause {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--night);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px;
+  transition: transform 0.1s;
+}
+#hdn-app .btn-pause:active { transform: scale(0.93); }
+#hdn-app .btn-pause .bar {
+  width: 4px; height: 20px;
+  background: var(--white);
+  border-radius: 2px;
+}
+#hdn-app .btn-pause .play-tri {
+  width: 0; height: 0;
+  border-left: 18px solid var(--white);
+  border-top: 11px solid transparent;
+  border-bottom: 11px solid transparent;
+  margin-left: 4px;
+}
+
+/* I. CIRCLE CTA */
+#hdn-app .btn-circle-white,
+#hdn-app .btn-circle-accent {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: transform 0.1s;
+}
+#hdn-app .btn-circle-white  { background: var(--white); color: var(--night); }
+#hdn-app .btn-circle-accent { background: var(--breath); color: var(--night); }
+#hdn-app .btn-circle-white:active,
+#hdn-app .btn-circle-accent:active { transform: scale(0.93); }
+
+/* ============================================================
+   ПОЛЯ ВВОДА
+   ============================================================ */
+
+#hdn-app .input {
+  width: 100%; height: 52px;
+  background: var(--dark);
+  border: 1px solid var(--border-md);
+  border-radius: 12px;
+  padding: 0 16px;
+  font: 400 16px/1.0 'Forma DJR', 'Inter', sans-serif;
+  color: var(--white);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance: none;
+}
+#hdn-app .input::placeholder { color: var(--asphalt); }
+#hdn-app .input:focus {
+  border-color: var(--breath);
+  box-shadow: 0 0 0 3px var(--breath-08);
+}
+
+#hdn-app .input-search-wrap {
+  position: relative;
+  width: 100%;
+}
+
+#hdn-app .input-search {
+  width: 100%; height: 48px;
+  background: var(--dark);
+  border: 1px solid var(--border-md);
+  border-radius: 100px;
+  padding: 0 16px 0 44px;
+  font: 400 15px/1.0 'Forma DJR', 'Inter', sans-serif;
+  color: var(--white);
+  outline: none;
+  -webkit-appearance: none;
+}
+#hdn-app .input-search:focus { border-color: var(--breath-40); }
+#hdn-app .input-search-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px; height: 18px;
+  color: var(--asphalt);
+  pointer-events: none;
+}
+
+#hdn-app .textarea {
+  width: 100%;
+  background: var(--dark);
+  border: 1px solid var(--border-md);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font: 400 15px/1.4 'Forma DJR', 'Inter', sans-serif;
+  color: var(--white);
+  outline: none;
+  resize: none;
+  min-height: 100px;
+  transition: border-color 0.15s;
+}
+#hdn-app .textarea::placeholder { color: var(--asphalt); }
+#hdn-app .textarea:focus { border-color: var(--breath); }
+
+/* ============================================================
+   КАРТОЧКИ МАРШРУТА
+   ============================================================ */
+
+#hdn-app .route-card-h {
+  width: 260px; min-height: 120px;
+  background: var(--dark);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.25s cubic-bezier(0.25,0.1,0.25,1), transform 0.28s cubic-bezier(0.34,1.56,0.64,1);
+  position: relative;
+}
+#hdn-app .route-card-h:hover {
+  border-color: var(--breath-25);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+#hdn-app .route-card-h:active { transform: scale(0.98); }
+#hdn-app .route-card-h .thumb {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  background: #08080C;
+  overflow: hidden;
+  position: relative;
+}
+#hdn-app .route-card-h .thumb .leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+}
+#hdn-app .route-card-v .card-thumb .leaflet-container {
+  width: 100% !important;
+  height: 160px !important;
+}
+#hdn-app .route-card-h .info {
+  padding: 13px 13px 13px 11px;
+  display: flex; flex-direction: column;
+  flex: 1;
+  gap: 5px;
+  min-width: 0;
+}
+#hdn-app .route-card-h .name {
+  font: 600 13px/1.25 'Forma DJR', 'Inter', sans-serif;
+  color: var(--white);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+#hdn-app .route-card-h .meta {
+  font: 400 11px/1.3 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+  flex: 1;
+}
+#hdn-app .vibe-text {
+  font: italic 400 11px/1.3 'Forma DJR', sans-serif;
+  color: var(--asphalt);
+  opacity: 0.8;
+}
+#hdn-app .route-card-h .lvl-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: auto;
+}
+#hdn-app .route-card-h .lvl {
+  font: 400 11px/1.0 'Ndot 47', monospace;
+  color: var(--breath);
+  letter-spacing: 0.03em;
+}
+#hdn-app .lvl-track {
+  width: 100%;
+  height: 2px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+#hdn-app .lvl-fill {
+  height: 100%;
+  background: var(--breath);
+  border-radius: 2px;
+}
+#hdn-app .route-card-h .lock {
+  position: absolute;
+  top: 8px; left: 8px;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(16, 16, 18, 0.9);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  color: var(--breath);
+  z-index: 2;
+}
+
+#hdn-app .route-card-v {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.25s cubic-bezier(0.25,0.1,0.25,1), transform 0.28s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s;
+}
+#hdn-app .route-card-v:hover {
+  border-color: var(--breath-25);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.45);
+}
+#hdn-app .route-card-v:active { transform: scale(0.99); }
+#hdn-app .route-card-v .card-thumb {
+  height: 160px;
+  background: #08080C;
+  position: relative;
+  overflow: hidden;
+}
+#hdn-app .route-card-v .card-thumb .leaflet-container {
+  height: 100% !important;
+}
+#hdn-app .route-card-v .card-thumb-badge {
+  position: absolute;
+  top: 12px; left: 12px;
+  z-index: 10;
+}
+#hdn-app .route-card-v .card-body {
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+/* ============================================================
+   БЕЙДЖИ
+   ============================================================ */
+
+#hdn-app .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font: 600 11px/1.0 'Forma DJR', 'Inter', sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+#hdn-app .badge-free {
+  background: var(--free-bg);
+  color: var(--free-color);
+  border: 1px solid rgba(89, 200, 140, 0.3);
+}
+#hdn-app .badge-pro {
+  background: var(--breath-15);
+  color: var(--breath);
+  border: 1px solid var(--breath-40);
+}
+#hdn-app .badge-recommend {
+  background: var(--breath-15);
+  color: var(--breath);
+  border: 1px solid var(--breath-40);
+  font-size: 10px;
+  padding: 3px 8px;
+}
+
+/* ============================================================
+   КАРТОЧКА ПОЛЬЗОВАТЕЛЯ
+   ============================================================ */
+
+#hdn-app .user-card {
+  width: 180px;
+  flex-shrink: 0;
+  background: var(--dark);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: default;
+}
+#hdn-app .user-card .user-name {
+  font: 600 15px/1.0 'Forma DJR', 'Inter', sans-serif;
+  color: var(--white);
+}
+#hdn-app .user-card .user-desc {
+  font: 400 11px/1.35 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+  flex: 1;
+}
+#hdn-app .user-card .user-actions {
+  display: flex;
+  gap: 8px;
+}
+#hdn-app .user-card .user-actions .btn-ghost,
+#hdn-app .user-card .user-actions .btn-muted {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  flex: 1;
+}
+
+/* ============================================================
+   АВАТАР
+   ============================================================ */
+
+#hdn-app .avatar {
+  border-radius: 50%;
+  background: var(--breath);
+  color: var(--night);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 700 16px/1.0 'Forma DJR', 'Inter', sans-serif;
+  flex-shrink: 0;
+}
+#hdn-app .avatar-44 { width: 44px; height: 44px; font-size: 17px; }
+#hdn-app .avatar-36 { width: 36px; height: 36px; font-size: 14px; }
+#hdn-app .avatar-72 { width: 72px; height: 72px; font-size: 28px; }
+#hdn-app .avatar-32 { width: 32px; height: 32px; font-size: 13px; }
+
+/* ============================================================
+   НИЖНЕЕ МЕНЮ
+   ============================================================ */
+
+#hdn-app .bottom-nav {
+  position: sticky;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 70px;
+  background: rgba(16, 16, 18, 0.96);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 8px;
+  z-index: 1000;
+  margin-top: auto;
+}
+#hdn-app .nav-item {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+  flex: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+#hdn-app .nav-item svg {
+  width: 22px; height: 22px;
+  stroke: var(--asphalt);
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.15s;
+}
+#hdn-app .nav-item .nav-label {
+  font: 400 10px/1.0 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+  transition: color 0.15s;
+}
+#hdn-app .nav-item.active svg  { stroke: var(--breath); }
+#hdn-app .nav-item.active .nav-label { color: var(--breath); }
+
+#hdn-app .nav-item-go {
+  padding: 0;
+}
+
+/* ============================================================
+   ГОРИЗОНТАЛЬНЫЙ СКРОЛЛ
+   ============================================================ */
+
+#hdn-app .scroll-row {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 4px 20px 8px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin: 0 -20px;
+}
+#hdn-app .scroll-row::-webkit-scrollbar { display: none; }
+#hdn-app .scroll-row > * { scroll-snap-align: start; }
+
+#hdn-app .filter-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 20px 4px;
+  scrollbar-width: none;
+  margin: 0 -20px;
+}
+#hdn-app .filter-row::-webkit-scrollbar { display: none; }
+#hdn-app .filter-row > * { flex-shrink: 0; }
+
+/* ============================================================
+   КАРТА
+   ============================================================ */
+
+#hdn-app .map-canvas {
+  width: 100%;
+  height: 100%;
+  background: #0A0A0C;
+}
+
+#hdn-app .leaflet-container {
+  background: #0A0A0C;
+  font-family: 'Forma DJR', 'Inter', sans-serif;
+  outline: none;
+}
+
+#hdn-app .leaflet-control-attribution {
+  display: none !important;
+}
+
+/* ============================================================
+   СЕКЦИИ И УТИЛИТЫ
+   ============================================================ */
+
+#hdn-app .section {
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#hdn-app .section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#hdn-app .row { display: flex; gap: 12px; align-items: center; }
+#hdn-app .row-between { display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+#hdn-app .col { display: flex; flex-direction: column; gap: 12px; }
+#hdn-app .col-6 { display: flex; flex-direction: column; gap: 6px; }
+#hdn-app .col-16 { display: flex; flex-direction: column; gap: 16px; }
+#hdn-app .col-20 { display: flex; flex-direction: column; gap: 20px; }
+#hdn-app .col-24 { display: flex; flex-direction: column; gap: 24px; }
+#hdn-app .col-32 { display: flex; flex-direction: column; gap: 32px; }
+#hdn-app .spacer { flex: 1; min-height: 16px; }
+
+#hdn-app .divider {
+  height: 1px;
+  background: var(--border);
+  width: 100%;
+  margin: 4px 0;
+}
+
+#hdn-app .card {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+}
+#hdn-app .card-featured {
+  background: linear-gradient(180deg, var(--breath-08), rgba(159, 211, 245, 0));
+  border-color: var(--breath-40);
+}
+
+/* ============================================================
+   ТОЧКА — индикатор типа пробежки
+   ============================================================ */
+
+#hdn-app .type-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 14px/1.0 'Forma DJR', 'Inter', sans-serif;
+  color: var(--breath);
+}
+#hdn-app .type-dot::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--breath);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+#hdn-app .type-dot .city {
+  color: var(--asphalt);
+  font-weight: 400;
+  margin-left: 4px;
+}
+
+/* ============================================================
+   ПРОГРЕСС-БАР (опрос)
+   ============================================================ */
+
+#hdn-app .progress {
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+#hdn-app .progress-fill {
+  height: 100%;
+  background: var(--breath);
+  transition: width 0.35s ease;
+  border-radius: 2px;
+}
+
+/* ============================================================
+   СЕТКА СТАТИСТИКИ
+   ============================================================ */
+
+#hdn-app .stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px 8px;
+}
+#hdn-app .stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#hdn-app .stat-value {
+  font: 400 28px/1.0 'Ndot 47', 'Share Tech Mono', monospace;
+  color: var(--breath);
+  letter-spacing: 0.04em;
+}
+#hdn-app .stat-label {
+  font: 400 11px/1.3 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+}
+
+#hdn-app .stat-grid-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  row-gap: 22px;
+  column-gap: 8px;
+  padding: 4px 0;
+}
+
+/* ============================================================
+   PROFILE
+   ============================================================ */
+
+#hdn-app .profile-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+#hdn-app .stat-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+#hdn-app .stat-row:last-child { border-bottom: none; }
+#hdn-app .stat-row-label { color: var(--asphalt); }
+#hdn-app .stat-row-value { color: var(--white); font-weight: 500; }
+
+#hdn-app .history-item {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#hdn-app .history-item:last-child { border-bottom: none; }
+#hdn-app .history-item .h-title {
+  font: 600 14px/1.2 'Forma DJR', 'Inter', sans-serif;
+  color: var(--white);
+}
+#hdn-app .history-item .h-meta {
+  font: 400 12px/1.2 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+}
+
+/* ============================================================
+   ACTIVE RUN
+   ============================================================ */
+
+#hdn-app .run-screen {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--night);
+}
+
+#hdn-app .run-map {
+  width: 100%;
+  height: 55vh;
+  position: relative;
+  background: #0A0A0C;
+  flex-shrink: 0;
+}
+#hdn-app .run-map .map-close {
+  position: absolute;
+  top: 56px;
+  right: 16px;
+  z-index: 600;
+}
+
+#hdn-app .run-panel {
+  background: var(--night);
+  padding: 20px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  text-align: center;
+}
+
+#hdn-app .run-title {
+  font: 400 13px/1.2 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+  text-align: center;
+}
+
+#hdn-app .run-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 4px 0;
+}
+
+#hdn-app .run-metric { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#hdn-app .run-metric .v {
+  font: 400 22px/1.0 'Ndot 47', 'Share Tech Mono', monospace;
+  color: var(--breath);
+  letter-spacing: 0.03em;
+}
+#hdn-app .run-metric .l {
+  font: 400 11px/1.3 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+}
+
+#hdn-app .run-distance-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0;
+}
+
+#hdn-app .run-phrase {
+  font: italic 400 14px/1.5 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+  max-width: 280px;
+  margin: 0 auto;
+}
+
+#hdn-app .run-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 32px;
+  padding: 8px 0;
+}
+
+#hdn-app .run-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 4px;
+}
+#hdn-app .run-pagination .dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+}
+#hdn-app .run-pagination .dot.active { background: var(--white); }
+
+@keyframes runner-pulse {
+  0%, 100% { box-shadow: 0 0 0 6px rgba(159, 211, 245, 0.20); }
+  50%      { box-shadow: 0 0 0 12px rgba(159, 211, 245, 0.08); }
+}
+
+/* ============================================================
+   PAYWALL
+   ============================================================ */
+
+#hdn-app .plan {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+#hdn-app .plan-featured {
+  background: linear-gradient(180deg, var(--breath-08), rgba(159, 211, 245, 0));
+  border-color: var(--breath-40);
+}
+#hdn-app .plan-label {
+  font: 600 20px/1.1 'Forma DJR', 'Inter', sans-serif;
+  color: var(--white);
+}
+#hdn-app .plan-sub {
+  font: 400 13px/1.2 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#hdn-app .benefit {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font: 400 14px/1.4 'Forma DJR', 'Inter', sans-serif;
+  color: var(--white);
+}
+#hdn-app .benefit-check {
+  color: var(--breath);
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ============================================================
+   HOME — карточки рекомендованного и стрика
+   ============================================================ */
+
+#hdn-app .reco-card {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  background: var(--dark);
+  border: 1px solid var(--border-md);
+  border-radius: 16px;
+  align-items: stretch;
+}
+#hdn-app .reco-card .reco-thumb {
+  width: 110px;
+  flex-shrink: 0;
+  background: #08080C;
+  border-radius: 10px;
+  overflow: hidden;
+  min-height: 100px;
+}
+#hdn-app .reco-card .reco-thumb .leaflet-container {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 10px;
+}
+#hdn-app .reco-card .reco-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+#hdn-app .reco-card .reco-name {
+  font: 600 16px/1.2 'Forma DJR', 'Inter', sans-serif;
+  color: var(--white);
+}
+#hdn-app .reco-card .reco-meta {
+  font: 400 12px/1.3 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+  flex: 1;
+}
+
+#hdn-app .streak-card {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+}
+#hdn-app .streak-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(159, 211, 245, 0.08);
+  border-radius: 12px;
+}
+#hdn-app .streak-num {
+  font: 400 26px/1.0 'Ndot 47', 'Share Tech Mono', monospace;
+  color: var(--breath);
+  letter-spacing: 0.04em;
+}
+#hdn-app .streak-label {
+  font: 400 12px/1.3 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+  margin-top: 2px;
+}
+#hdn-app .streak-hint {
+  font: 400 11px/1.3 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+  margin-top: 4px;
+}
+
+/* ============================================================
+   MAP overlay панель
+   ============================================================ */
+
+#hdn-app .map-screen {
+  min-height: 100svh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--night);
+}
+#hdn-app .map-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+#hdn-app .map-canvas-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16,16,18,0.55) 0%, rgba(16,16,18,0) 35%, rgba(16,16,18,0) 65%, rgba(16,16,18,0.85) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+#hdn-app .map-head {
+  position: relative;
+  z-index: 600;
+  padding: 56px 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#hdn-app .map-overlay-bottom {
+  position: relative;
+  z-index: 600;
+  margin-top: auto;
+  padding: 20px 0 90px;
+}
+
+/* ============================================================
+   EVENT CARD (Community)
+   ============================================================ */
+
+#hdn-app .event-card {
+  background: var(--dark);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+#hdn-app .event-card .event-thumb {
+  height: 100px;
+  background: linear-gradient(135deg, #1B1B1B 0%, #222228 100%);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 14px;
+}
+#hdn-app .event-card .event-time-badge {
+  font: 400 14px/1.0 'Ndot 47', 'Share Tech Mono', monospace;
+  color: var(--breath);
+  letter-spacing: 0.04em;
+}
+#hdn-app .event-card .event-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#hdn-app .event-card .event-title {
+  font: 600 16px/1.2 'Forma DJR', 'Inter', sans-serif;
+  color: var(--white);
+}
+#hdn-app .event-card .event-meta {
+  font: 400 12px/1.3 'Forma DJR', 'Inter', sans-serif;
+  color: var(--asphalt);
+}
+#hdn-app .event-card .event-count {
+  font: 600 12px/1.0 'Forma DJR', 'Inter', sans-serif;
+  color: var(--breath);
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+
+.hdn-toast {
+  position: fixed;
+  bottom: 96px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1B1B1B;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: 500 14px/1.0 'Forma DJR', 'Inter', sans-serif;
+  padding: 12px 20px;
+  border-radius: 100px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  z-index: 9999;
+  white-space: nowrap;
+  animation: toast-in 0.2s ease-out;
+  pointer-events: none;
+}
+.hdn-toast.out { animation: toast-out 0.25s ease-out forwards; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@keyframes toast-out {
+  from { opacity: 1; }
+  to   { opacity: 0; transform: translateX(-50%) translateY(-4px); }
+}
+
+/* ============================================================
+   ХЕДЕР НАЗАД
+   ============================================================ */
+
+#hdn-app .screen-back {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 700;
+}
+
+#hdn-app .screen-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 700;
+}
+
+/* ============================================================
+   DESKTOP — Responsive Layout
+   ============================================================ */
+
+body.hdn-host {
+  background: #07070A;
+  margin: 0;
+  min-height: 100svh;
+  font-family: 'Forma DJR', system-ui, sans-serif;
+}
+
+/* Screen inner — responsive horizontal padding */
+#hdn-app .screen-inner {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+/* Sidebar logo — hidden on mobile */
+#hdn-app .sidebar-logo {
+  display: none;
+}
+
+/* GO label in sidebar — hidden on mobile */
+#hdn-app .nav-go-label {
+  display: none;
+}
+
+/* ---- Mobile: full width fluid ---- */
+@media (max-width: 767px) {
+  body.hdn-host {
+    display: block;
+    background: var(--night);
+  }
+  #hdn-app {
+    width: 100%;
+    max-width: 100%;
+    box-shadow: none;
+  }
+  /* Fluid padding scales with viewport */
+  #hdn-app .screen-inner {
+    padding-left: clamp(16px, 5vw, 24px);
+    padding-right: clamp(16px, 5vw, 24px);
+  }
+  #hdn-app .screen-pad {
+    padding: 48px clamp(16px, 5vw, 24px) 24px;
+  }
+  #hdn-app .section {
+    padding: 0 clamp(16px, 5vw, 24px);
+  }
+  #hdn-app .scroll-row {
+    padding-left: clamp(16px, 5vw, 24px);
+    padding-right: clamp(16px, 5vw, 24px);
+  }
+  #hdn-app .filter-row {
+    padding-left: clamp(16px, 5vw, 24px);
+  }
+}
+
+/* ---- 768px+ — Sidebar layout ---- */
+@media (min-width: 768px) {
+  body.hdn-host {
+    background: #07070A;
+    display: block;
+  }
+
+  #hdn-app {
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  /* Screens without sidebar (onboarding, detail views) — centered column */
+  #hdn-app .screen:not(.has-nav) {
+    max-width: 560px;
+    margin-left: auto;
+    margin-right: auto;
+    min-height: 100svh;
+  }
+
+  /* ===== Sidebar Nav ===== */
+  #hdn-app .bottom-nav {
+    position: fixed !important;
+    left: 0; top: 0; bottom: 0; right: auto;
+    width: 220px;
+    height: 100dvh;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    border-top: none;
+    border-right: 1px solid var(--border);
+    padding: 28px 12px 24px;
+    gap: 2px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(16, 16, 18, 0.98);
+    z-index: 1000;
+  }
+
+  #hdn-app .sidebar-logo {
+    display: flex;
+    align-items: center;
+    padding: 0 8px 28px;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  #hdn-app .nav-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 10px;
+    gap: 12px;
+    flex: none;
+  }
+
+  #hdn-app .nav-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  #hdn-app .nav-item.active {
+    background: var(--breath-08);
+  }
+
+  #hdn-app .nav-item svg {
+    width: 20px; height: 20px;
+    flex-shrink: 0;
+  }
+
+  #hdn-app .nav-label {
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  #hdn-app .nav-item-go {
+    flex: none;
+    padding: 12px 8px;
+    justify-content: flex-start;
+    gap: 14px;
+    width: 100%;
+  }
+
+  #hdn-app .nav-go {
+    flex-shrink: 0;
+  }
+
+  #hdn-app .nav-go-label {
+    display: block;
+    font: 400 14px/1.0 'Forma DJR', sans-serif;
+    color: var(--white);
+  }
+
+  /* ===== Screens offset by sidebar ===== */
+  #hdn-app .screen,
+  #hdn-app .map-screen,
+  #hdn-app .run-screen {
+    margin-left: 220px;
+  }
+
+  #hdn-app .screen.has-nav {
+    padding-bottom: 0;
+  }
+
+  /* ===== Inner padding ===== */
+  #hdn-app .screen-inner {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  #hdn-app .screen-pad {
+    padding: 48px 40px 32px;
+  }
+
+  #hdn-app .section {
+    padding: 0 40px;
+  }
+
+  /* ===== Scroll rows → CSS Grid ===== */
+  #hdn-app .scroll-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    overflow-x: visible;
+    padding: 4px 40px 8px;
+    margin: 0;
+    scroll-snap-type: none;
+    -webkit-overflow-scrolling: auto;
+  }
+
+  #hdn-app .scroll-row .route-card-h,
+  #hdn-app .scroll-row .user-card {
+    width: 100%;
+  }
+
+  /* route-card-h in grid: thumbnail stacks on top */
+  #hdn-app .scroll-row .route-card-h {
+    flex-direction: column;
+    height: auto;
+    min-height: 200px;
+  }
+
+  #hdn-app .scroll-row .route-card-h .thumb {
+    width: 100%;
+    height: 140px;
+    flex-shrink: 0;
+  }
+
+  #hdn-app .scroll-row .route-card-h .info {
+    padding: 12px 14px;
+  }
+
+  /* Filter row */
+  #hdn-app .filter-row {
+    padding: 4px 40px;
+    margin: 0;
+  }
+
+  /* ===== Map screen ===== */
+  #hdn-app .map-head {
+    padding: 40px 40px 0;
+  }
+
+  #hdn-app .map-overlay-bottom {
+    padding: 20px 40px 40px;
+  }
+
+  #hdn-app .map-overlay-bottom .scroll-row {
+    padding: 4px 0 8px;
+    margin: 0;
+  }
+
+  #hdn-app .map-overlay-bottom .filter-row {
+    padding: 4px 0;
+    margin: 0;
+  }
+
+  /* ===== Route detail ===== */
+  #hdn-app .screen > [style*="position:relative"] {
+    max-height: 55vh;
+  }
+
+  /* ===== Run screen ===== */
+  #hdn-app .run-map {
+    height: 50vh;
+  }
+}
+
+/* ---- 1024px+ ---- */
+@media (min-width: 1024px) {
+  #hdn-app .bottom-nav {
+    width: 240px;
+    padding: 32px 16px 28px;
+  }
+
+  #hdn-app .screen,
+  #hdn-app .map-screen,
+  #hdn-app .run-screen {
+    margin-left: 240px;
+  }
+
+  #hdn-app .scroll-row {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+
+  #hdn-app .section {
+    padding: 0 48px;
+  }
+
+  #hdn-app .screen-inner {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+
+  #hdn-app .scroll-row {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+
+  #hdn-app .filter-row {
+    padding-left: 48px;
+    padding-right: 48px;
+  }
+
+  #hdn-app .screen-pad {
+    padding: 56px 48px 40px;
+  }
+
+  #hdn-app .map-head {
+    padding: 48px 48px 0;
+  }
+
+  #hdn-app .map-overlay-bottom {
+    padding: 24px 48px 48px;
+  }
+}
+
+/* ---- 1280px+ ---- */
+@media (min-width: 1280px) {
+  #hdn-app .scroll-row {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+/* ============================================================
+   ROUTE CARD — grid improvements
+   ============================================================ */
+
+/* On desktop grid, route-card-h shows vertically */
+@media (min-width: 768px) {
+  #hdn-app .scroll-row .route-card-h {
+    flex-direction: column;
+    height: auto;
+    min-height: 160px;
+  }
+
+  #hdn-app .scroll-row .route-card-h .thumb {
+    width: 100%;
+    height: 100px;
+    flex-shrink: 0;
+  }
+
+  #hdn-app .scroll-row .route-card-h .info {
+    padding: 12px;
+  }
+
+  /* Reco card wider on desktop */
+  #hdn-app .reco-card {
+    gap: 20px;
+  }
+
+  #hdn-app .reco-card .reco-thumb {
+    width: 120px;
+  }
+
+  /* Route cards V — two column grid inside .section */
+  #hdn-app .section > .route-card-v + .route-card-v {
+    margin-top: 0;
+  }
+
+  /* Route detail map */
+  #hdn-app .screen > div[style*="position:relative"][style*="height:52vh"] {
+    height: 50vh;
+    min-height: 320px;
+    max-height: 480px;
+  }
+
+  /* Routes list as 2-col grid on desktop */
+  #hdn-app .section > .route-card-v {
+    display: block;
+  }
+
+  #hdn-app .section:has(.route-card-v) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+}
+
+/* ============================================================
+   AVATAR STACK
+   ============================================================ */
+
+#hdn-app .avatar-stack {
+  display: flex;
+  align-items: center;
+}
+#hdn-app .avatar-stack .avatar {
+  margin-left: -8px;
+  border: 2px solid var(--night);
+  width: 32px; height: 32px;
+  font-size: 12px;
+}
+#hdn-app .avatar-stack .avatar:first-child { margin-left: 0; }
+
+/* ============================================================
+   АНИМАЦИИ GPS и RUN
+   ============================================================ */
+
+@keyframes user-pulse {
+  0%, 100% { box-shadow: 0 0 0 6px rgba(159,211,245,0.22); }
+  50%       { box-shadow: 0 0 0 14px rgba(159,211,245,0.07); }
+}
+
+@keyframes runner-pulse {
+  0%, 100% { box-shadow: 0 0 0 6px rgba(159,211,245,0.22); }
+  50%       { box-shadow: 0 0 0 14px rgba(159,211,245,0.07); }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes sheet-backdrop-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ============================================================
+   ROUTE BOTTOM SHEET
+   ============================================================ */
+
+.hdn-bottom-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 900;
+  background: #1B1B1B;
+  border-radius: 20px 20px 0 0;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  animation: sheet-up 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  max-height: 70svh;
+  overflow-y: auto;
+}
+
+.hdn-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 899;
+  background: rgba(0,0,0,0.5);
+  animation: sheet-backdrop-in 0.2s ease;
+}
+
+.hdn-sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 2px;
+  margin: 12px auto 0;
+}
+
+.hdn-sheet-body {
+  padding: 16px 20px 40px;
+}
+
+/* Desktop: offset sheet by sidebar width */
+@media (min-width: 768px) {
+  .hdn-bottom-sheet { left: 220px; border-radius: 20px 20px 0 0; }
+  .hdn-sheet-backdrop { left: 220px; }
+}
+@media (min-width: 1024px) {
+  .hdn-bottom-sheet { left: 240px; }
+  .hdn-sheet-backdrop { left: 240px; }
+}
+
+/* ============================================================
+   NAV ARROW OVERLAY (run screen)
+   ============================================================ */
+
+#hdn-app .nav-arrow-overlay {
+  position: absolute;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 600;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+#hdn-app .nav-arrow {
+  width: 56px;
+  height: 56px;
+  background: rgba(16,16,18,0.88);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid rgba(159,211,245,0.35);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+#hdn-app .nav-arrow svg {
+  transition: transform 0.3s cubic-bezier(0.25,0.1,0.25,1);
+  display: block;
+}
+
+#hdn-app .nav-hint {
+  background: rgba(16,16,18,0.88);
+  color: #9FD3F5;
+  font: 500 12px/1 'Forma DJR', sans-serif;
+  letter-spacing: 0.03em;
+  padding: 5px 14px;
+  border-radius: 100px;
+  border: 1px solid rgba(159,211,245,0.2);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   DIST TO START — route card badge
+   ============================================================ */
+
+#hdn-app .dist-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font: 400 11px/1 'Forma DJR', sans-serif;
+  color: var(--breath);
+  background: var(--breath-08);
+  border-radius: 6px;
+  padding: 3px 7px;
+  margin-top: 4px;
+}
+
+/* ============================================================
+   WIDE DESKTOP — max content width 1440px+
+   ============================================================ */
+
+@media (min-width: 1440px) {
+  #hdn-app .screen-inner,
+  #hdn-app .section,
+  #hdn-app .scroll-row,
+  #hdn-app .filter-row,
+  #hdn-app .screen-pad {
+    max-width: 1280px;
+  }
+
+  #hdn-app .scroll-row {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div id="hdn-app"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script>
+/* ============================================================
+   HIDDEN × БЕГУНЦЫ — DATA
+   Маршруты, пользователи, события, опрос, тарифы
+   ============================================================ */
+
+const ROUTES = [
+  {
+    id: 1,
+    title: 'Тихая набережная',
+    type: 'Лёгкая пробежка',
+    description: 'Спокойный маршрут у воды, чтобы выдохнуть после дня. Подходит, когда хочется тишины и воздуха.',
+    vibe: 'Вода рядом всю дорогу.',
+    distance: '3.2', distanceLabel: '3.2 км',
+    duration: '25–35', durationLabel: '25–35 мин',
+    elevation: '8m',  elevationLabel: '8 м',
+    friends:   '12h', friendsLabel:   '12 ч',
+    mood: '+8',
+    level: 'легко',
+    tags: ['вода', 'вечер', 'спокойно'],
+    isPro: false,
+    center: [55.7558, 37.6176],
+    path: [
+      [55.7569, 37.6155], [55.7565, 37.6168], [55.7560, 37.6180],
+      [55.7554, 37.6195], [55.7549, 37.6210], [55.7545, 37.6225],
+      [55.7541, 37.6238], [55.7538, 37.6250]
+    ]
+  },
+  {
+    id: 2,
+    title: 'Утренний парк',
+    type: 'Очень лёгко',
+    description: 'Короткий маршрут среди зелени, если хочется начать мягко. Без подъёмов, без шума.',
+    vibe: 'Тихо. Почти никого. Птицы.',
+    distance: '2.4', distanceLabel: '2.4 км',
+    duration: '20–25', durationLabel: '20–25 мин',
+    elevation: '5m',  elevationLabel: '5 м',
+    friends:   '8h',  friendsLabel:   '8 ч',
+    mood: '+6',
+    level: 'очень легко',
+    tags: ['утро', 'парк', 'новичкам'],
+    isPro: false,
+    center: [55.760, 37.610],
+    path: [
+      [55.7620, 37.6085], [55.7615, 37.6100], [55.7608, 37.6112],
+      [55.7601, 37.6120], [55.7595, 37.6115], [55.7590, 37.6105]
+    ]
+  },
+  {
+    id: 3,
+    title: 'Город после дождя',
+    type: 'Спокойно',
+    description: 'Маршрут по тихим улицам с отражениями, витринами и мягким светом. Лучше всего идёт после дождя.',
+    vibe: 'Асфальт блестит. Город другой.',
+    distance: '4.1', distanceLabel: '4.1 км',
+    duration: '35–45', durationLabel: '35–45 мин',
+    elevation: '12m', elevationLabel: '12 м',
+    friends:   '20h', friendsLabel:   '20 ч',
+    mood: '+10',
+    level: 'спокойно',
+    tags: ['город', 'вечер', 'вдохновение'],
+    isPro: true,
+    center: [55.752, 37.625],
+    path: [
+      [55.7540, 37.6220], [55.7535, 37.6240], [55.7528, 37.6258],
+      [55.7520, 37.6270], [55.7512, 37.6265], [55.7505, 37.6252],
+      [55.7498, 37.6238]
+    ]
+  },
+  {
+    id: 4,
+    title: 'Синий час',
+    type: 'Лёгкая пробежка',
+    description: 'Маршрут для позднего вечера, когда хочется тишины и воздуха. Тёплые огни вдоль пути.',
+    vibe: 'Между днём и ночью.',
+    distance: '3.8', distanceLabel: '3.8 км',
+    duration: '30–40', durationLabel: '30–40 мин',
+    elevation: '10m', elevationLabel: '10 м',
+    friends:   '15h', friendsLabel:   '15 ч',
+    mood: '+9',
+    level: 'легко',
+    tags: ['вечер', 'тишина', 'один'],
+    isPro: true,
+    center: [55.748, 37.618],
+    path: [
+      [55.7500, 37.6150], [55.7494, 37.6168], [55.7487, 37.6182],
+      [55.7480, 37.6195], [55.7474, 37.6208], [55.7468, 37.6220]
+    ]
+  },
+  {
+    id: 5,
+    title: 'Бег + кофе',
+    type: 'Лёгкая пробежка',
+    description: 'Лёгкий маршрут с финальной точкой у кофейни. Идеально для выходных в компании.',
+    vibe: 'Финиш у кофейни. Заслужено.',
+    distance: '3.5', distanceLabel: '3.5 км',
+    duration: '28–35', durationLabel: '28–35 мин',
+    elevation: '6m',  elevationLabel: '6 м',
+    friends:   '18h', friendsLabel:   '18 ч',
+    mood: '+12',
+    level: 'легко',
+    tags: ['комьюнити', 'кофе', 'выходные'],
+    isPro: true,
+    center: [55.756, 37.605],
+    path: [
+      [55.7580, 37.6030], [55.7572, 37.6045], [55.7565, 37.6058],
+      [55.7557, 37.6068], [55.7550, 37.6075], [55.7543, 37.6070]
+    ]
+  }
+];
+
+/* ============================================================
+   ОПРОС — 4 шага
+   ============================================================ */
+
+const SURVEY = [
+  {
+    key: 'reason',
+    title: 'Для чего тебе бег?',
+    subtitle: 'Не для рекордов. Просто как ощущается.',
+    options: [
+      'Снять стресс',
+      'Начать двигаться',
+      'Найти вдохновение',
+      'Бегать с людьми',
+      'Исследовать город'
+    ]
+  },
+  {
+    key: 'format',
+    title: 'Как сегодня хочется бежать?',
+    subtitle: 'Можно изменить в любой момент.',
+    options: [
+      'Один',
+      'С другом',
+      'С маленькой группой',
+      'Не знаю ещё'
+    ]
+  },
+  {
+    key: 'mood',
+    title: 'Какой маршрут чувствуется?',
+    subtitle: 'Выбери, что ближе сейчас.',
+    options: [
+      'Спокойный',
+      'Красивый',
+      'Короткий',
+      'У воды',
+      'Вечерний',
+      'Без людей'
+    ]
+  },
+  {
+    key: 'level',
+    title: 'Твой уровень?',
+    subtitle: 'Это никак не повлияет на маршруты, только на тон подсказок.',
+    options: [
+      'Только начинаю',
+      'Иногда бегаю',
+      'Бегаю регулярно',
+      'Возвращаюсь после паузы'
+    ]
+  }
+];
+
+/* ============================================================
+   ТАРИФЫ
+   ============================================================ */
+
+const SUBSCRIPTION_PRICES = {
+  monthly: { price: 299,  label: '299 ₽ / месяц' },
+  yearly:  { price: 2870, label: '2 870 ₽ / год', perMonth: '239 ₽ / мес' }
+};
+
+const PRO_BENEFITS = [
+  'Маршруты под настроение',
+  'Сценарии для вечера, утра и перезагрузки',
+  'Маршруты у воды, в парках и по тихим улицам',
+  'Доступ к будущим community-маршрутам',
+  'Поддержка тех, кто делает Hidden'
+];
+
+/* ============================================================
+   НАСТРОЕНИЕ (Reflection)
+   ============================================================ */
+
+const MOODS = [
+  { emoji: '😤', label: 'Тяжело',    key: 'tough'  },
+  { emoji: '😐', label: 'Нормально', key: 'ok'     },
+  { emoji: '🙂', label: 'Хорошо',    key: 'good'   },
+  { emoji: '😊', label: 'Отлично',   key: 'great'  },
+  { emoji: '✨', label: 'Летел',      key: 'flying' },
+];
+
+/* ============================================================
+   МОК-ПОЛЬЗОВАТЕЛИ ДЛЯ HOME
+   ============================================================ */
+
+const MOCK_USERS = [
+  { name: 'Nekit', desc: 'Фанаты любят бегать с Nekit в Hidden', initials: 'N' },
+  { name: 'Nina',  desc: 'Фанаты любят бегать с Nina в Hidden',  initials: 'Ni' },
+  { name: 'Arny',  desc: 'Фанаты любят бегать с Arny в Hidden',  initials: 'A' }
+];
+
+/* ============================================================
+   СОБЫТИЯ COMMUNITY
+   ============================================================ */
+
+const COMMUNITY_EVENTS = [
+  { id: 'e1', title: 'Бег + кофе', day: 'Суббота', time: '9:00', count: 12,
+    participants: [
+      { initials: 'МК', name: 'Михаил' }, { initials: 'АП', name: 'Андрей' },
+      { initials: 'КЛ', name: 'Катя' },   { initials: 'СМ', name: 'Соня' }
+    ],
+    lastActivity: 'Катя пробежала этот маршрут вчера'
+  },
+  { id: 'e2', title: 'Новички рядом', day: 'Воскресенье', time: '8:30', count: 8,
+    participants: [
+      { initials: 'ВД', name: 'Вася' }, { initials: 'ОП', name: 'Оля' },
+      { initials: 'РА', name: 'Рома' }
+    ],
+    lastActivity: 'Андрей идёт в воскресенье'
+  },
+  { id: 'e3', title: 'Вечерний лёгкий маршрут', day: 'Пятница', time: '19:00', count: 15,
+    participants: [
+      { initials: 'НС', name: 'Настя' }, { initials: 'ДК', name: 'Дима' },
+      { initials: 'АР', name: 'Аня' },   { initials: 'ПТ', name: 'Петя' }
+    ],
+    lastActivity: 'Настя пробежала вчера вечером'
+  },
+  { id: 'e4', title: 'Утро у воды', day: 'Суббота', time: '7:30', count: 6,
+    participants: [
+      { initials: 'ЛН', name: 'Лена' }, { initials: 'ТМ', name: 'Тоша' }
+    ],
+    lastActivity: 'Лена идёт в субботу'
+  }
+];
+
+/* ============================================================
+   ПОДСКАЗКИ ДЛЯ ПОИСКА (Map)
+   ============================================================ */
+
+const SEARCH_HINTS = ['Спокойный', 'Разгрузочный', 'В компании', 'У леса', 'Вечерний'];
+
+/* ============================================================
+   ФИЛЬТРЫ (Routes / Map)
+   ============================================================ */
+
+const FILTERS = [
+  { id: 'all',    label: 'Все' },
+  { id: 'water',  label: 'У воды',   tag: 'вода' },
+  { id: 'short',  label: 'Короткий', tag: 'новичкам' },
+  { id: 'evening',label: 'Вечер',    tag: 'вечер' },
+  { id: 'calm',   label: 'Спокойно', tag: 'спокойно' },
+  { id: 'park',   label: 'Парк',     tag: 'парк' }
+];
+
+  </script>
+  <script>
+/* ============================================================
+   HIDDEN × БЕГУНЦЫ — NAVIGATION MODULE
+   GPS utilities: bearing, segments, off-route, finish, sorting
+   ============================================================ */
+
+/* Расстояние между двумя координатами в метрах */
+function haversineDistance(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * Math.PI / 180) *
+    Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+/* Азимут (0-360°) от точки A до точки B */
+function bearing(lat1, lng1, lat2, lng2) {
+  const dLng   = (lng2 - lng1) * Math.PI / 180;
+  const lat1R  = lat1 * Math.PI / 180;
+  const lat2R  = lat2 * Math.PI / 180;
+  const y = Math.sin(dLng) * Math.cos(lat2R);
+  const x = Math.cos(lat1R) * Math.sin(lat2R) -
+            Math.sin(lat1R) * Math.cos(lat2R) * Math.cos(dLng);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
+/* Ближайшая точка на отрезке [A,B] к точке P */
+function nearestPointOnSegment(P, A, B) {
+  const dx = B.lng - A.lng, dy = B.lat - A.lat;
+  const lenSq = dx * dx + dy * dy;
+  if (lenSq === 0) return A;
+  let t = ((P.lng - A.lng) * dx + (P.lat - A.lat) * dy) / lenSq;
+  t = Math.max(0, Math.min(1, t));
+  return { lat: A.lat + t * dy, lng: A.lng + t * dx };
+}
+
+/* Ближайший сегмент маршрута и расстояние до него */
+function nearestSegmentIndex(userPos, routeCoords) {
+  let minDist = Infinity, minIdx = 0;
+  for (let i = 0; i < routeCoords.length - 1; i++) {
+    const nearest = nearestPointOnSegment(userPos, routeCoords[i], routeCoords[i + 1]);
+    const dist = haversineDistance(userPos.lat, userPos.lng, nearest.lat, nearest.lng);
+    if (dist < minDist) { minDist = dist; minIdx = i; }
+  }
+  return { index: minIdx, distanceToRoute: minDist };
+}
+
+/* Целевая точка на маршруте в X метрах вперёд */
+function getTargetPoint(userPos, routeCoords, lookAheadMeters = 50) {
+  if (!routeCoords || routeCoords.length < 2) return userPos;
+  const { index } = nearestSegmentIndex(userPos, routeCoords);
+  let acc = 0;
+  for (let i = index; i < routeCoords.length - 1; i++) {
+    const segDist = haversineDistance(
+      routeCoords[i].lat, routeCoords[i].lng,
+      routeCoords[i + 1].lat, routeCoords[i + 1].lng
+    );
+    acc += segDist;
+    if (acc >= lookAheadMeters) return routeCoords[i + 1];
+  }
+  return routeCoords[routeCoords.length - 1];
+}
+
+/* Текстовая подсказка направления */
+function getDirectionHint(degrees) {
+  if (degrees < 30 || degrees > 330) return 'прямо';
+  if (degrees < 80)  return 'направо';
+  if (degrees < 120) return 'резко направо';
+  if (degrees < 150) return 'назад направо';
+  if (degrees < 210) return 'назад';
+  if (degrees < 240) return 'назад налево';
+  if (degrees < 280) return 'резко налево';
+  return 'налево';
+}
+
+/* Форматирование расстояния до старта маршрута */
+function formatDistToStart(meters) {
+  if (meters == null || isNaN(meters)) return '';
+  if (meters < 1000) return `${Math.round(meters / 10) * 10} м`;
+  return `${(meters / 1000).toFixed(1)} км`;
+}
+
+/* Конвертация path [[lat,lng]] → [{lat,lng}] */
+function routeToCoords(route) {
+  return (route.coordinates || route.path || []).map(p =>
+    Array.isArray(p) ? { lat: p[0], lng: p[1] } : p
+  );
+}
+
+/* Расстояние от пользователя до старта маршрута */
+function distToRouteStart(route, userLoc) {
+  if (!userLoc || !userLoc.available) return null;
+  const path = getEffectivePath(route, userLoc);
+  if (!path.length) return null;
+  return haversineDistance(userLoc.lat, userLoc.lng, path[0][0], path[0][1]);
+}
+
+/* Сортировка маршрутов по близости старта */
+function sortRoutesByDistance(routes, userLoc) {
+  if (!userLoc || !userLoc.available) return routes;
+  return [...routes].sort((a, b) => {
+    const dA = distToRouteStart(a, userLoc) ?? Infinity;
+    const dB = distToRouteStart(b, userLoc) ?? Infinity;
+    return dA - dB;
+  });
+}
+
+/* Детект финиша */
+function checkFinish(userPos, routeCoords) {
+  if (!routeCoords || routeCoords.length === 0) return false;
+  const last = routeCoords[routeCoords.length - 1];
+  return haversineDistance(userPos.lat, userPos.lng, last.lat, last.lng) < FINISH_THRESHOLD;
+}
+
+const OFF_ROUTE_THRESHOLD = 30; // метры
+const FINISH_THRESHOLD    = 25; // метры
+
+/* ============================================================
+   ЛОКАЛИЗАЦИЯ МАРШРУТОВ — сдвиг координат к пользователю
+   ============================================================ */
+
+const ROUTE_SPREAD = [
+  [ 0.0018,  0.0028],  // Route 1 ~365m NE
+  [ 0.0027,  0.0000],  // Route 2 ~300m N
+  [-0.0020,  0.0030],  // Route 3 ~270m SE
+  [ 0.0015, -0.0035],  // Route 4 ~290m NW
+  [-0.0015, -0.0025],  // Route 5 ~230m SW
+];
+
+function getLocalizedPath(route, userLat, userLng) {
+  const cLat = route.center[0], cLng = route.center[1];
+  const spread = ROUTE_SPREAD[(route.id - 1) % ROUTE_SPREAD.length];
+  return route.path.map(([lat, lng]) => [
+    userLat + (lat - cLat) + spread[0],
+    userLng + (lng - cLng) + spread[1]
+  ]);
+}
+
+function getLocalizedCenter(route, userLat, userLng) {
+  const spread = ROUTE_SPREAD[(route.id - 1) % ROUTE_SPREAD.length];
+  return [userLat + spread[0], userLng + spread[1]];
+}
+
+function getEffectivePath(route, userLoc) {
+  if (userLoc && userLoc.available) {
+    return getLocalizedPath(route, userLoc.lat, userLoc.lng);
+  }
+  return route.path;
+}
+
+function getEffectiveCenter(route, userLoc) {
+  if (userLoc && userLoc.available) {
+    return getLocalizedCenter(route, userLoc.lat, userLoc.lng);
+  }
+  return route.center;
+}
+
+/* Конвертация [[lat,lng]] → [{lat,lng}] для nav-функций */
+function pathToCoords(path) {
+  return path.map(p => Array.isArray(p) ? { lat: p[0], lng: p[1] } : p);
+}
+
+/* ============================================================
+   GPS SMOOTHING
+   ============================================================ */
+
+class GPSSmoother {
+  constructor(windowSize = 3) {
+    this._w = [];
+    this._n = windowSize;
+  }
+  push(lat, lng) {
+    this._w.push({ lat, lng });
+    if (this._w.length > this._n) this._w.shift();
+    const avgLat = this._w.reduce((s, p) => s + p.lat, 0) / this._w.length;
+    const avgLng = this._w.reduce((s, p) => s + p.lng, 0) / this._w.length;
+    return { lat: avgLat, lng: avgLng };
+  }
+  reset() { this._w = []; }
+}
+
+/* Простой квадратный маршрут — fallback когда ORS недоступен */
+function generateSimpleRoute(lat, lng, distanceKm) {
+  const R = 6371;
+  const d = distanceKm / 4;
+  const dLat = (d / R) * (180 / Math.PI);
+  const dLng = dLat / Math.cos(lat * Math.PI / 180);
+  return [
+    [lat, lng],
+    [lat + dLat, lng],
+    [lat + dLat, lng + dLng],
+    [lat, lng + dLng],
+    [lat, lng]
+  ];
+}
+
+  </script>
+  <script>
+/* ============================================================
+   HIDDEN × БЕГУНЦЫ — APP
+   SPA: State + Router + Screens + Map + Run
+   ============================================================ */
+
+const KEYS = {
+  USER:    'hdn_user',
+  PREFS:   'hdn_prefs',
+  HISTORY: 'hdn_history',
+  SAVED:   'hdn_saved'
+};
+
+/* ============================================================
+   SUPABASE — заменить на свои значения из dashboard.supabase.com
+   ============================================================ */
+
+const SUPABASE_URL      = 'YOUR_SUPABASE_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+let _sbClient = null;
+function getSB() {
+  if (_sbClient) return _sbClient;
+  if (typeof window !== 'undefined' && window.supabase &&
+      SUPABASE_URL !== 'YOUR_SUPABASE_URL') {
+    _sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    _sbClient.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' && session) {
+        const u = session.user;
+        App.state.user = {
+          name:  u.user_metadata?.name || u.email.split('@')[0],
+          email: u.email,
+          isPro: false,
+          uid:   u.id
+        };
+        App.saveUser();
+        if (App.state.screen === 'login') {
+          App.go(App.state.prefs ? 'home' : 'survey');
+        }
+      }
+      if (event === 'SIGNED_OUT') {
+        App.state.user = null;
+        localStorage.removeItem(KEYS.USER);
+        App.go('welcome');
+      }
+    });
+  }
+  return _sbClient;
+}
+
+/* ============================================================
+   УТИЛИТЫ
+   ============================================================ */
+
+function haversineM(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const φ1 = lat1 * Math.PI / 180, φ2 = lat2 * Math.PI / 180;
+  const Δφ = (lat2 - lat1) * Math.PI / 180;
+  const Δλ = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(Δφ/2)**2 + Math.cos(φ1)*Math.cos(φ2)*Math.sin(Δλ/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function nearestPathIdx(path, lat, lng) {
+  let best = 0, bestD = Infinity;
+  for (let i = 0; i < path.length; i++) {
+    const d = haversineM(path[i][0], path[i][1], lat, lng);
+    if (d < bestD) { bestD = d; best = i; }
+  }
+  return best;
+}
+
+function esc(s) {
+  if (s == null) return '';
+  return String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function fmtTime(seconds) {
+  const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+  const s = (seconds % 60).toString().padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function calcStreak(history) {
+  if (!history || history.length === 0) return 0;
+  const days = new Set(
+    history.map(r => new Date(r.date).toISOString().slice(0, 10))
+  );
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    if (days.has(key)) {
+      streak++;
+    } else if (i > 0) {
+      break; // пропуск — стрик обрывается
+    }
+  }
+  return streak;
+}
+
+function pluralRu(n, one, few, many) {
+  const mod = Math.abs(n) % 100;
+  const mod10 = mod % 10;
+  if (mod > 10 && mod < 20) return many;
+  if (mod10 === 1) return one;
+  if (mod10 >= 2 && mod10 <= 4) return few;
+  return many;
+}
+
+function getGreeting(user) {
+  const h = new Date().getHours();
+  const name = user ? user.name.split(' ')[0] : 'друг';
+  if (h >= 5  && h < 12) return `Доброе утро, ${name}`;
+  if (h >= 12 && h < 17) return `Привет, ${name}`;
+  if (h >= 17 && h < 22) return `Добрый вечер, ${name}`;
+  return `Привет, ${name}`;
+}
+
+function getHomeSubtitle(history) {
+  const h = new Date().getHours();
+  if (history.length === 0) {
+    if (h >= 5 && h < 12) return 'Первая утренняя?';
+    if (h >= 17) return 'Вечерняя пробежка?';
+    return 'Первая пробежка ждёт.';
+  }
+  const lastRun = new Date(history[history.length - 1].date);
+  const daysSince = Math.floor((Date.now() - lastRun) / (1000 * 60 * 60 * 24));
+  const runsThisWeek = history.filter(r => (Date.now() - new Date(r.date)) < 7 * 24 * 3600 * 1000).length;
+  if (daysSince === 0) return 'Уже бежал сегодня. Ещё разок?';
+  if (daysSince === 1) return 'Вчера бегал. В ритме!';
+  if (daysSince <= 3) return `${runsThisWeek} ${pluralRu(runsThisWeek, 'пробежка', 'пробежки', 'пробежек')} на этой неделе.`;
+  if (daysSince <= 7) return 'Давно не бегал. Пора?';
+  return 'Соскучился по маршрутам?';
+}
+
+function getInitial(name) {
+  if (!name) return '·';
+  const t = name.trim();
+  if (!t) return '·';
+  const parts = t.split(/\s+/).slice(0, 2);
+  return parts.map(p => p[0] ? p[0].toUpperCase() : '').join('');
+}
+
+function findRoute(id) {
+  return ROUTES.find(r => r.id === Number(id));
+}
+
+function recommendRoute(prefs) {
+  if (!prefs) return ROUTES[0];
+  const score = (r) => {
+    let s = 0;
+    const m = (prefs.mood || '').toLowerCase();
+    const f = (prefs.format || '').toLowerCase();
+    if (m.includes('воды')    && r.tags.includes('вода'))     s += 3;
+    if (m.includes('вечер')   && r.tags.includes('вечер'))    s += 3;
+    if (m.includes('спокойн') && r.tags.includes('спокойно')) s += 2;
+    if (m.includes('коротк')  && r.tags.includes('новичкам')) s += 2;
+    if (m.includes('красив')  && r.tags.includes('город'))    s += 2;
+    if (m.includes('без люд') && r.tags.includes('тишина'))   s += 2;
+    if (f.includes('один')        && r.tags.includes('один'))      s += 1;
+    if (f.includes('маленькой')   && r.tags.includes('комьюнити')) s += 1;
+    return s;
+  };
+  const sorted = [...ROUTES].sort((a, b) => score(b) - score(a));
+  return sorted[0];
+}
+
+function showToast(msg, duration = 2200) {
+  const old = document.querySelector('.hdn-toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'hdn-toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 250);
+  }, duration);
+}
+
+/* ============================================================
+   SVG ЛОГОТИП и ИКОНКИ
+   ============================================================ */
+
+/* HIDDEN — wordmark */
+const LOGO_HIDDEN_SVG = `<svg width="72" height="16" viewBox="0 0 201 43" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M156.76 42.74L165.8 0h11.16l6.85 24.12L188.94 0h11.11l-9.04 42.74h-10.84l-6.56-27.6-5.86 27.6H156.76z" fill="currentColor"/><path d="M89.47 42.74L98.51 0h14.1c12.09 0 17.22 5.98 17.22 15.69 0 9.46-3.24 27.05-24.85 27.05H89.47zm17.28-10.01c7.75 0 9.59-12.27 9.59-16.85 0-3.66-1.28-5.86-4.76-5.86h-2.02l-4.88 22.71h2.07z" fill="currentColor"/><path d="M51.91 42.74L60.95 0h14.1c12.09 0 17.22 5.98 17.22 15.69 0 9.46-3.24 27.05-24.85 27.05H51.91zm17.28-10.01c7.75 0 9.59-12.27 9.59-16.85 0-3.66-1.28-5.86-4.76-5.86h-2.02l-4.88 22.71h2.07z" fill="currentColor"/><path d="M36.39 42.74L45.43 0h13.13l-9.04 42.74H36.39z" fill="currentColor"/><path d="M0 42.74L9.04.0h13.13l-3.42 16.12h7.75L29.92.0h13.13L34 42.74H20.88l3.6-16.97h-7.75L13.13 42.74H0z" fill="currentColor"/><path d="M141.52 32.54h15.66l-2.14 10.2h-28.73L135.35 0h28.59l-2.14 10.2h-15.52l-1.28 5.92h13.86l-1.95 9.34h-13.86l-1.53 7.08z" fill="currentColor"/></svg>`;
+
+/* HIDDEN — bird / runner mark */
+const LOGO_BIRD_SVG = `<svg width="28" height="19" viewBox="0 0 222 148" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M105.885 0.121094C127.733 0.40566 133.647 1.06899 141.046 4.0625C147.569 6.70131 152.831 10.3029 163.336 19.3193C169.29 24.4301 169.708 24.7442 171.609 25.541C172.711 26.0026 175.154 26.7987 177.039 27.3096C184.042 29.2069 186.976 30.3251 189.931 32.2246C195.045 35.5129 207.018 47.6616 209.995 52.584C210.592 53.5705 211.08 54.5149 211.08 54.6826C211.079 55.1879 208.889 57.547 207.274 58.7812C205.228 60.3454 202.273 62.1759 200.611 62.9082C198.223 63.9602 195.292 64.0266 188.319 63.1865C184.802 62.7627 183.009 62.7857 182.103 63.2676C180.594 64.0694 176.336 68.7322 173.773 72.3906C171.739 75.2919 169.711 78.3029 169.711 78.4199C169.713 78.4729 174.313 78.5173 179.936 78.5186C197.491 78.5223 199.727 78.9693 210.248 84.5762C216.135 87.713 219.926 90.3611 221.354 92.332L222 93.2246L221.541 93.7607C220.967 94.4313 219.766 94.7398 216.549 95.0439C210.496 95.6162 207.682 94.9129 199.437 90.7656C192.231 87.1417 192.227 87.1397 190.908 87.1504C188.382 87.1714 184.369 87.9699 173.966 90.5234C160.37 93.8605 159.727 93.8893 155.583 91.3311C154.639 90.748 151.194 87.9988 147.928 85.2227C144.665 82.4496 141.943 80.2253 141.874 80.2754C141.698 80.4291 145.473 85.3328 148.051 88.2979C149.318 89.7553 150.321 90.9688 150.281 90.9941C149.989 91.1786 141.726 92.6091 139.926 92.7871C134.843 93.2889 129.711 92.8364 120.068 91.0371C114.761 90.047 112.44 89.7878 111.483 90.0781C110.941 90.2427 110.353 90.7799 109.381 91.9961C102.343 100.802 94.5385 105.982 86.8545 106.949C85.9444 107.064 84.455 107.208 83.545 107.269L81.8907 107.38L82.5996 106.879C82.9898 106.604 84.422 105.616 85.7823 104.684C90.8179 101.232 96.3085 96.1479 99.3301 92.1396C101.109 89.7791 104.354 83.6705 103.813 83.7002C103.715 83.7077 102.308 85.1592 100.684 86.9277C92.1888 96.1778 85.0355 102.742 79.4854 106.38C77.3395 107.786 74.2635 109.221 71.7256 109.999L69.834 110.579L60.8516 110.597C54.6603 110.608 51.5627 110.69 50.8799 110.859C49.8552 111.114 48.7424 112.047 47.3604 113.809C43.8056 118.341 34.9627 128.606 31.5352 132.181C24.2557 139.772 18.0209 144.117 10.4991 146.842C7.32024 147.993 1.81976 148.389 0.602578 147.555C-0.166567 147.027-0.190387 146.445 0.479532 144.552C1.93644 140.433 4.28811 138.036 10.4659 134.369C15.8251 131.189 19.3175 128.229 22.2461 124.388C23.0387 123.348 26.6551 117.276 30.4727 110.572C34.2184 103.995 37.4613 98.4847 37.6807 98.3242C38.0202 98.0788 38.4222 98.0876 40.4815 98.3857C43.4507 98.8159 45.5639 98.6136 47.3633 97.7275C49.5245 96.6631 49.9851 95.7931 53.3965 86.3125C54.3255 83.7312 55.3985 80.9496 55.7813 80.1309C56.1634 79.3133 56.4765 78.5774 56.4776 78.4951C56.4778 78.4139 55.0704 77.7379 53.3496 76.9932C51.6289 76.2485 49.9117 75.3875 49.5342 75.0801C49.1564 74.7723 48.5022 73.8721 48.0801 73.0791C46.0347 69.2376 45.7796 63.9171 47.4131 59.1768C48.0032 57.4644 49.6325 54.371 50.0674 54.1367C50.1896 54.0727 50.7856 54.7906 51.3926 55.7334C52.0004 56.6769 53.0406 58.0911 53.7041 58.876C55.8267 61.3863 61.4305 65.9684 62.3799 65.9697C62.5473 65.9697 64.039 64.8258 65.6944 63.4277C69.241 60.4326 71.6942 58.7258 75.5342 56.5801C83.8297 51.9449 91.3057 50.0119 103.757 49.2852C105.642 49.1751 111.068 48.9895 115.814 48.8721C130.844 48.5003 135.847 47.9765 141.761 46.1572C145.865 44.8947 151.08 42.2055 154.219 39.7324L155.629 38.6211L153.982 38.4775C135.687 36.8748 126.015 34.8711 116.432 30.6992C109.316 27.6016 104.709 24.588 92.5 15.0488L90.8164 13.7334L92.8545 13.6641C95.0384 13.5895 106.284 13.9281 112.828 14.2656C115.021 14.3787 116.854 14.4385 116.901 14.3984C116.948 14.3583 116.056 13.7641 114.921 13.0781C111.12 10.7822 101.487 3.99689 97.8467 1.05176L96.5469 0L105.885 0.121094z" fill="currentColor"/></svg>`;
+
+const ICONS = {
+  home:   `<svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  search: `<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  community: `<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>`,
+  profile: `<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  bookmark: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`,
+  searchIcon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  arrow: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#101012" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
+  grid: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#101012" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>`,
+  runner: `<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#9FD3F5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="2"/><path d="M4 22l5-7 5 4-3 3"/><path d="M9 11l2-4 4 2 4 1"/></svg>`
+};
+
+/* ============================================================
+   RUN PHRASES
+   ============================================================ */
+
+const RUN_PHRASES = {
+  tough:   ['Иногда просто выйти — это победа.', 'Ноги двигались. Это всё, что нужно.'],
+  ok:      ['Ровный ритм — лучший ритм.', 'Всё по плану. Так держать.'],
+  good:    ['Хорошая пробежка. Тело благодарит.', 'Вот это ощущение — сохрани его.'],
+  great:   ['Отличный выход! Город увидел тебя.', 'Так и должно быть. Классно.'],
+  flying:  ['Ты летел. Без вопросов.', 'Вот за этим мы и бегаем.'],
+  default: ['Беги в своём ритме.', 'Можно медленнее. Это нормально.']
+};
+
+function getRunPhrase(moodKey) {
+  const phrases = RUN_PHRASES[moodKey] || RUN_PHRASES.default;
+  return phrases[Math.floor(Math.random() * phrases.length)];
+}
+
+/* ============================================================
+   SVG-МИНИАТЮРА МАРШРУТА
+   ============================================================ */
+
+function routeThumbSVG(route, w = 72, h = 120) {
+  const pad = 12;
+  const lats = route.path.map(p => p[0]);
+  const lngs = route.path.map(p => p[1]);
+  const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+  const toX = (lng) => pad + (lng - minLng) / (maxLng - minLng + 0.0001) * (w - pad * 2);
+  const toY = (lat) => pad + (1 - (lat - minLat) / (maxLat - minLat + 0.0001)) * (h - pad * 2);
+  const pts = route.path.map(p => `${toX(p[1]).toFixed(1)},${toY(p[0]).toFixed(1)}`).join(' ');
+  const sx = toX(route.path[0][1]).toFixed(1);
+  const sy = toY(route.path[0][0]).toFixed(1);
+
+  // Dot grid — map-like feel
+  const stepX = Math.max(8, Math.round(w / 7));
+  const stepY = Math.max(8, Math.round(h / 10));
+  const dots = [];
+  for (let gx = stepX; gx < w - 2; gx += stepX) {
+    for (let gy = stepY; gy < h - 2; gy += stepY) {
+      dots.push(`<circle cx="${gx}" cy="${gy}" r="0.8" fill="rgba(255,255,255,0.055)"/>`);
+    }
+  }
+
+  return `
+    <svg width="100%" height="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" style="display:block">
+      <rect width="${w}" height="${h}" fill="#08080C"/>
+      ${dots.join('')}
+      <polyline points="${pts}" fill="none" stroke="rgba(159,211,245,0.18)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="${pts}" fill="none" stroke="#9FD3F5" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${sx}" cy="${sy}" r="5" fill="rgba(255,255,255,0.14)"/>
+      <circle cx="${sx}" cy="${sy}" r="2.8" fill="#FFFFFF"/>
+    </svg>
+  `;
+}
+
+function routeThumbWide(route) {
+  return routeThumbSVG(route, 320, 130);
+}
+
+/* ============================================================
+   APP — STATE + ROUTER
+   ============================================================ */
+
+const App = {
+  state: {
+    screen: 'welcome',
+    params: {},
+    user: null,
+    prefs: null,
+    history: [],
+    saved: [],
+    survey: { step: 0, answers: {} },
+    run: { active: false, seconds: 0, distance: 0, pulse: 124, timer: null, pulseTimer: null, distTimer: null, routeId: null, paused: false },
+    mapFilter: 'all',
+    reflectionMood: null,
+    routesFilter: 'all',
+    loginMode: 'signin',
+    userLocation: { lat: null, lng: null, heading: null, accuracy: null, available: false }
+  },
+  _miniMaps: [],
+  _watchId: null,
+  _simulatorTimer: null,
+  _runnerMarker: null,
+  _progressLine: null,
+  _gpsDistance: 0,
+  _lastGpsPos: null,
+  _locationWatchId: null,
+  _userMarker: null,
+  _wasOffRoute: false,
+  _returnLine: null,
+  _gpsSmoother: null,
+
+  init() {
+    document.body.classList.add('hdn-host');
+    this.loadFromStorage();
+    this.state.screen = this.determineStartScreen();
+    this.render();
+    this.initUserLocation();
+  },
+
+  initUserLocation() {
+    if (!navigator.geolocation) return;
+    const options = { enableHighAccuracy: true, timeout: 10000, maximumAge: 2000 };
+
+    const startWatch = () => {
+      this._locationWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          this.state.userLocation = {
+            lat:      pos.coords.latitude,
+            lng:      pos.coords.longitude,
+            heading:  pos.coords.heading,
+            accuracy: pos.coords.accuracy,
+            available: true
+          };
+          if (this._userMarker) {
+            this._userMarker.setLatLng([pos.coords.latitude, pos.coords.longitude]);
+          }
+        },
+        () => {
+          this.state.userLocation = { ...this.state.userLocation, available: false };
+        },
+        options
+      );
+    };
+
+    startWatch();
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (this._locationWatchId != null) {
+          navigator.geolocation.clearWatch(this._locationWatchId);
+          this._locationWatchId = null;
+        }
+      } else {
+        if (this._locationWatchId == null) startWatch();
+      }
+    });
+  },
+
+  loadFromStorage() {
+    try {
+      this.state.user    = JSON.parse(localStorage.getItem(KEYS.USER)    || 'null');
+      this.state.prefs   = JSON.parse(localStorage.getItem(KEYS.PREFS)   || 'null');
+      this.state.history = JSON.parse(localStorage.getItem(KEYS.HISTORY) || '[]');
+      this.state.saved   = JSON.parse(localStorage.getItem(KEYS.SAVED)   || '[]');
+    } catch (e) { console.warn('[Hidden] storage parse error', e); }
+  },
+
+  saveUser()    { localStorage.setItem(KEYS.USER,    JSON.stringify(this.state.user)); },
+  savePrefs()   { localStorage.setItem(KEYS.PREFS,   JSON.stringify(this.state.prefs)); },
+  saveHistory() { localStorage.setItem(KEYS.HISTORY, JSON.stringify(this.state.history)); },
+  saveSaved()   { localStorage.setItem(KEYS.SAVED,   JSON.stringify(this.state.saved)); },
+
+  determineStartScreen() {
+    if (!this.state.user) return 'welcome';
+    if (!this.state.prefs) return 'survey';
+    return 'home';
+  },
+
+  go(screen, params = {}) {
+    this.stopRunTimers();
+    if (this._map) { try { this._map.remove(); } catch (e) {} this._map = null; }
+    if (this._watchId != null) {
+      try { navigator.geolocation.clearWatch(this._watchId); } catch (e) {}
+      this._watchId = null;
+    }
+    if (this._simulatorTimer != null) {
+      clearTimeout(this._simulatorTimer);
+      this._simulatorTimer = null;
+    }
+    this._runnerMarker = null;
+    this._progressLine = null;
+    this._gpsDistance  = 0;
+    this._lastGpsPos   = null;
+    this._userMarker   = null;
+    this._wasOffRoute  = false;
+    if (this._gpsSmoother) { this._gpsSmoother.reset(); this._gpsSmoother = null; }
+    if (this._returnLine && this._map) {
+      try { this._map.removeLayer(this._returnLine); } catch (e) {}
+    }
+    this._returnLine = null;
+    this._miniMaps.forEach(m => { try { m.remove(); } catch (e) {} });
+    this._miniMaps = [];
+    this.state.screen = screen;
+    this.state.params = params;
+    this.render();
+    window.scrollTo(0, 0);
+  },
+
+  render() {
+    const root = document.getElementById('hdn-app');
+    if (!root) return;
+    const screenFn = Screens[this.state.screen] || Screens.welcome;
+    root.innerHTML = screenFn(this.state);
+
+    const s = this.state.screen;
+    if (s === 'map')         { setTimeout(() => this.initMap(), 80); setTimeout(() => this.initRouteMiniMaps(this.filterRoutesForMap(), 'rcard-'), 300); }
+    if (s === 'routeDetail') setTimeout(() => this.initDetailMap(), 80);
+    if (s === 'activeRun')   { setTimeout(() => this.initRunMap(), 80); this.startRunTimers(); }
+    if (s === 'runSummary')  setTimeout(() => this.initSummaryMap(), 80);
+    if (s === 'home') {
+      const recoRoute = recommendRoute(this.state.prefs);
+      setTimeout(() => this.initRouteMiniMaps(ROUTES, 'rcard-'), 160);
+      setTimeout(() => this.initRouteMiniMaps([recoRoute], 'rcard-reco-'), 120);
+    }
+    if (s === 'routes')      setTimeout(() => this.initRouteMiniMaps(this.filterRoutesForList(), 'rcardv-'), 160);
+    if (s === 'profile')     setTimeout(() => this.initProfileMap(), 80);
+  },
+
+  /* ---------- Карта ---------- */
+
+  _map: null,
+
+  initMap() {
+    const el = document.getElementById('map-canvas');
+    if (!el || typeof L === 'undefined') return;
+
+    const loc = this.state.userLocation;
+    const center = loc.available ? [loc.lat, loc.lng] : [55.7558, 37.6176];
+    const zoom   = loc.available ? 14 : 13;
+
+    const map = L.map(el, {
+      center, zoom,
+      zoomControl: false,
+      attributionControl: false,
+      scrollWheelZoom: false
+    });
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19, subdomains: 'abcd'
+    }).addTo(map);
+
+    // Маркер пользователя
+    if (loc.available) {
+      const userIcon = L.divIcon({
+        html: `<div style="width:20px;height:20px;background:#fff;border-radius:50%;border:3px solid #9FD3F5;box-shadow:0 0 0 6px rgba(159,211,245,0.22);animation:user-pulse 2s ease-in-out infinite;"></div>`,
+        iconSize: [20, 20], iconAnchor: [10, 10], className: ''
+      });
+      this._userMarker = L.marker([loc.lat, loc.lng], { icon: userIcon }).addTo(map);
+    }
+
+    // Маркеры старта маршрутов
+    const filtered = this.filterRoutesForMap();
+    filtered.forEach(r => {
+      const path = getEffectivePath(r, loc);
+      const startPt = path.length ? [path[0][0], path[0][1]] : [r.center[0], r.center[1]];
+      const isPro = r.isPro;
+      const html = isPro
+        ? `<div style="width:32px;height:32px;border-radius:50%;background:rgba(34,34,40,0.92);border:2px solid rgba(159,211,245,0.5);display:flex;align-items:center;justify-content:center;font:700 13px 'Forma DJR';color:#9FD3F5;box-shadow:0 0 14px rgba(159,211,245,0.35);cursor:pointer;">🔒</div>`
+        : `<div style="width:32px;height:32px;border-radius:50%;background:rgba(159,211,245,0.92);border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:700 13px 'Forma DJR';color:#101012;box-shadow:0 0 16px rgba(159,211,245,0.5);cursor:pointer;">GO</div>`;
+      const icon = L.divIcon({ html, iconSize: [32, 32], iconAnchor: [16, 16], className: '' });
+      L.marker(startPt, { icon })
+        .addTo(map)
+        .on('click', () => showRouteBottomSheet(r, App.state.userLocation));
+    });
+
+    setTimeout(() => map.invalidateSize(), 120);
+    this._map = map;
+  },
+
+  initDetailMap() {
+    const el = document.getElementById('map-canvas');
+    if (!el || typeof L === 'undefined') return;
+    const route = findRoute(this.state.params.routeId);
+    if (!route) return;
+
+    const map = L.map(el, {
+      center: route.center,
+      zoom: 15,
+      zoomControl: false,
+      attributionControl: false,
+      scrollWheelZoom: false
+    });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19, subdomains: 'abcd'
+    }).addTo(map);
+
+    this.drawRoute(map, route.path);
+    setTimeout(() => map.invalidateSize(), 120);
+    this._map = map;
+  },
+
+  initRunMap() {
+    const el = document.getElementById('map-canvas');
+    if (!el || typeof L === 'undefined') return;
+    const route = findRoute(this.state.params.routeId);
+    if (!route) return;
+
+    const userLoc = this.state.userLocation;
+    const effectivePath = getEffectivePath(route, userLoc);
+    const coords = pathToCoords(effectivePath);
+    const startPt = [effectivePath[0][0], effectivePath[0][1]];
+
+    this._gpsSmoother = new GPSSmoother(3);
+
+    const map = L.map(el, {
+      center: startPt,
+      zoom: 16,
+      zoomControl: false,
+      attributionControl: false,
+      dragging: true,
+      scrollWheelZoom: false
+    });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19, subdomains: 'abcd'
+    }).addTo(map);
+
+    // Полный маршрут — приглушённо
+    L.polyline(effectivePath, { color: '#9FD3F5', weight: 12, opacity: 0.10 }).addTo(map);
+    L.polyline(effectivePath, { color: '#9FD3F5', weight: 3,  opacity: 0.28 }).addTo(map);
+
+    // Пройденный путь — яркий, динамический
+    const progressLine = L.polyline([startPt], {
+      color: '#9FD3F5', weight: 5, opacity: 1, lineCap: 'round', lineJoin: 'round'
+    }).addTo(map);
+    this._progressLine = progressLine;
+
+    // Маркер старта
+    L.marker(startPt, {
+      icon: L.divIcon({
+        html: `<div style="width:12px;height:12px;background:#fff;border-radius:50%;border:2px solid rgba(159,211,245,0.7);box-shadow:0 0 14px rgba(159,211,245,0.9);"></div>`,
+        iconSize: [12, 12], iconAnchor: [6, 6], className: ''
+      })
+    }).addTo(map);
+
+    // Маркер бегуна
+    const runnerIcon = L.divIcon({
+      html: `<div style="width:18px;height:18px;background:#9FD3F5;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 7px rgba(159,211,245,0.22);animation:runner-pulse 1.5s ease-in-out infinite;"></div>`,
+      iconSize: [18, 18], iconAnchor: [9, 9], className: ''
+    });
+    this._runnerMarker = L.marker(startPt, { icon: runnerIcon }).addTo(map);
+
+    map.fitBounds(L.polyline(effectivePath).getBounds(), { padding: [48, 48] });
+    setTimeout(() => map.invalidateSize(), 120);
+    this._map = map;
+
+    const onPosition = (rawLat, rawLng, heading) => {
+      if (!this._map) return;
+
+      const { lat, lng } = this._gpsSmoother
+        ? this._gpsSmoother.push(rawLat, rawLng)
+        : { lat: rawLat, lng: rawLng };
+
+      // Минимум 5м между точками — фильтр дрейфа
+      if (this._lastGpsPos) {
+        const stepDist = haversineDistance(this._lastGpsPos[0], this._lastGpsPos[1], lat, lng);
+        if (stepDist < 5) return;
+        const d = stepDist / 1000;
+        if (d < 0.3) {
+          this._gpsDistance += d;
+          this.state.run.distance = +this._gpsDistance.toFixed(2);
+          const distEl = document.querySelector('[data-run-distance]');
+          if (distEl) distEl.textContent = this._gpsDistance.toFixed(2);
+        }
+      }
+      this._lastGpsPos = [lat, lng];
+
+      // Двигаем маркер бегуна
+      if (this._runnerMarker) this._runnerMarker.setLatLng([lat, lng]);
+
+      // Следим картой за бегуном
+      this._map.panTo([lat, lng], { animate: true, duration: 0.6, easeLinearity: 0.25 });
+
+      // Обновляем пройденный путь через nearestSegmentIndex
+      const { index: segIdx, distanceToRoute } = nearestSegmentIndex({ lat, lng }, coords);
+      if (this._progressLine) {
+        this._progressLine.setLatLngs(effectivePath.slice(0, segIdx + 1));
+      }
+
+      // Стрелка навигации
+      this.updateNavArrow(lat, lng, heading, coords);
+
+      // Off-route
+      if (distanceToRoute > OFF_ROUTE_THRESHOLD && !this._wasOffRoute) {
+        this._wasOffRoute = true;
+        showToast('Вы отклонились от маршрута');
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        const returnPt = coords[segIdx];
+        if (this._returnLine) this._map.removeLayer(this._returnLine);
+        this._returnLine = L.polyline(
+          [[lat, lng], [returnPt.lat, returnPt.lng]],
+          { color: '#9FD3F5', weight: 2, dashArray: '6 6', opacity: 0.7 }
+        ).addTo(this._map);
+      } else if (distanceToRoute <= OFF_ROUTE_THRESHOLD && this._wasOffRoute) {
+        this._wasOffRoute = false;
+        showToast('Вы вернулись на маршрут');
+        if (this._returnLine) { this._map.removeLayer(this._returnLine); this._returnLine = null; }
+      }
+
+      // Финиш
+      if (checkFinish({ lat, lng }, coords)) {
+        showToast('Маршрут завершён!');
+        setTimeout(() => this.endRun(), 800);
+      }
+    };
+
+    // Реальный GPS → fallback симулятор через 4s
+    let gpsReceived = false;
+    const fallbackTimer = setTimeout(() => {
+      if (!gpsReceived) this._startSimulator(effectivePath, onPosition);
+    }, 4000);
+
+    if (navigator.geolocation) {
+      this._watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          if (!gpsReceived) { gpsReceived = true; clearTimeout(fallbackTimer); }
+          onPosition(pos.coords.latitude, pos.coords.longitude, pos.coords.heading);
+        },
+        () => { clearTimeout(fallbackTimer); this._startSimulator(effectivePath, onPosition); },
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+      );
+    } else {
+      clearTimeout(fallbackTimer);
+      this._startSimulator(effectivePath, onPosition);
+    }
+  },
+
+  _startSimulator(path, onPosition) {
+    let idx = 0;
+    const step = () => {
+      if (!this._map || idx >= path.length) return;
+      onPosition(path[idx][0], path[idx][1], null);
+      idx++;
+      this._simulatorTimer = setTimeout(step, 2500);
+    };
+    this._simulatorTimer = setTimeout(step, 800);
+  },
+
+  updateNavArrow(lat, lng, heading, routeCoords) {
+    const arrow = document.getElementById('nav-arrow');
+    const hint  = document.getElementById('nav-hint');
+    if (!arrow || !hint || !routeCoords || routeCoords.length < 2) return;
+    const target = getTargetPoint({ lat, lng }, routeCoords, 50);
+    const arrowBearing    = bearing(lat, lng, target.lat, target.lng);
+    const deviceHeading   = heading || 0;
+    const relativeBearing = (arrowBearing - deviceHeading + 360) % 360;
+    const svg = arrow.querySelector('svg');
+    if (svg) svg.style.transform = `rotate(${relativeBearing}deg)`;
+    hint.textContent = getDirectionHint(relativeBearing);
+  },
+
+  initSummaryMap() {
+    const el = document.getElementById('map-canvas');
+    if (!el || typeof L === 'undefined') return;
+    const route = findRoute(this.state.params.routeId);
+    if (!route) return;
+    const map = L.map(el, {
+      center: route.center, zoom: 15,
+      zoomControl: false, attributionControl: false, scrollWheelZoom: false, dragging: false
+    });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19, subdomains: 'abcd'
+    }).addTo(map);
+    this.drawRoute(map, route.path);
+    setTimeout(() => map.invalidateSize(), 120);
+    this._map = map;
+  },
+
+  initProfileMap() {
+    const el = document.getElementById('profile-map-canvas');
+    if (!el || typeof L === 'undefined') return;
+    if (el.dataset.mapInit) return;
+    el.dataset.mapInit = '1';
+
+    const userLoc = this.state.userLocation;
+    const center = userLoc.available ? [userLoc.lat, userLoc.lng] : [55.7558, 37.6176];
+
+    const map = L.map(el, {
+      center, zoom: 13,
+      zoomControl: false, attributionControl: false,
+      scrollWheelZoom: false, dragging: false,
+      touchZoom: false, doubleClickZoom: false
+    });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 19, subdomains: 'abcd'
+    }).addTo(map);
+
+    const drawnIds = new Set();
+    this.state.history.slice(-5).forEach(h => {
+      if (!h.routeId || drawnIds.has(h.routeId)) return;
+      drawnIds.add(h.routeId);
+      const route = findRoute(h.routeId);
+      if (!route) return;
+      const path = getEffectivePath(route, userLoc);
+      L.polyline(path, { color: '#9FD3F5', weight: 2.5, opacity: 0.7 }).addTo(map);
+      L.marker(path[0], {
+        icon: L.divIcon({
+          html: `<div style="width:8px;height:8px;background:#9FD3F5;border-radius:50%;box-shadow:0 0 8px rgba(159,211,245,0.8);"></div>`,
+          iconSize: [8, 8], iconAnchor: [4, 4], className: ''
+        })
+      }).addTo(map);
+    });
+
+    if (userLoc.available) {
+      L.marker([userLoc.lat, userLoc.lng], {
+        icon: L.divIcon({
+          html: `<div style="width:12px;height:12px;background:#fff;border-radius:50%;border:2px solid #9FD3F5;box-shadow:0 0 8px rgba(159,211,245,0.6);"></div>`,
+          iconSize: [12, 12], iconAnchor: [6, 6], className: ''
+        })
+      }).addTo(map);
+    }
+
+    setTimeout(() => map.invalidateSize(), 120);
+    this._miniMaps.push(map);
+  },
+
+  drawRoute(map, coords) {
+    L.polyline(coords, { color: '#9FD3F5', weight: 14, opacity: 0.18 }).addTo(map);
+    L.polyline(coords, { color: '#9FD3F5', weight: 3.5, opacity: 1 }).addTo(map);
+    const startIcon = L.divIcon({
+      html: `<div style="width:14px;height:14px;background:#fff;border-radius:50%;border:3px solid rgba(159,211,245,0.7);box-shadow:0 0 16px rgba(159,211,245,0.9);"></div>`,
+      iconSize: [14, 14], iconAnchor: [7, 7], className: ''
+    });
+    L.marker(coords[0], { icon: startIcon }).addTo(map);
+    map.fitBounds(L.polyline(coords).getBounds(), { padding: [40, 40] });
+  },
+
+  filterRoutesForMap() {
+    const f = FILTERS.find(x => x.id === this.state.mapFilter);
+    if (!f || !f.tag) return ROUTES;
+    return ROUTES.filter(r => r.tags.includes(f.tag));
+  },
+
+  filterRoutesForList() {
+    const f = FILTERS.find(x => x.id === this.state.routesFilter);
+    if (!f || !f.tag) return ROUTES;
+    return ROUTES.filter(r => r.tags.includes(f.tag));
+  },
+
+  initRouteMiniMaps(routes, prefix) {
+    if (typeof L === 'undefined') return;
+    const userLoc = this.state.userLocation;
+    routes.forEach((route, i) => {
+      setTimeout(() => {
+        const el = document.getElementById(`${prefix}${route.id}`);
+        if (!el) return;
+        if (el.dataset.mapInit) return;
+        el.dataset.mapInit = '1';
+
+        const path   = getEffectivePath(route, userLoc);
+        const center = getEffectiveCenter(route, userLoc);
+
+        const map = L.map(el, {
+          center, zoom: 14,
+          zoomControl: false, attributionControl: false,
+          scrollWheelZoom: false, dragging: false,
+          touchZoom: false, doubleClickZoom: false,
+          keyboard: false, boxZoom: false
+        });
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          maxZoom: 19, subdomains: 'abcd'
+        }).addTo(map);
+
+        L.polyline(path, { color: 'rgba(159,211,245,0.2)', weight: 10, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+        L.polyline(path, { color: '#9FD3F5', weight: 2.5, lineCap: 'round', lineJoin: 'round' }).addTo(map);
+
+        L.marker(path[0], {
+          icon: L.divIcon({
+            html: `<div style="width:10px;height:10px;background:#fff;border-radius:50%;border:2px solid rgba(159,211,245,0.8);box-shadow:0 0 10px rgba(159,211,245,0.9);"></div>`,
+            iconSize: [10, 10], iconAnchor: [5, 5], className: ''
+          })
+        }).addTo(map);
+
+        L.marker(center, {
+          icon: L.divIcon({
+            html: `<div style="width:22px;height:22px;background:rgba(159,211,245,0.95);border-radius:50%;border:2px solid rgba(255,255,255,0.9);display:flex;align-items:center;justify-content:center;font:700 11px/1 system-ui;color:#101012;box-shadow:0 0 14px rgba(159,211,245,0.55);">H</div>`,
+            iconSize: [22, 22], iconAnchor: [11, 11], className: ''
+          })
+        }).addTo(map);
+
+        map.fitBounds(L.polyline(path).getBounds(), { padding: [28, 28] });
+        setTimeout(() => { map.invalidateSize(); map.fitBounds(L.polyline(path).getBounds(), { padding: [28, 28] }); }, 120);
+        this._miniMaps.push(map);
+      }, i * 80);
+    });
+  },
+
+  /* ---------- Run timer & mocks ---------- */
+
+  startRunTimers() {
+    this.stopRunTimers();
+    this.state.run.active = true;
+    this.state.run.paused = false;
+
+    this.state.run.timer = setInterval(() => {
+      if (this.state.run.paused) return;
+      this.state.run.seconds += 1;
+      const el = document.querySelector('[data-run-time]');
+      if (el) el.textContent = fmtTime(this.state.run.seconds);
+    }, 1000);
+
+    this.state.run.pulseTimer = setInterval(() => {
+      if (this.state.run.paused) return;
+      this.state.run.pulse = 118 + Math.floor(Math.random() * 20);
+      const el = document.querySelector('[data-run-pulse]');
+      if (el) el.textContent = this.state.run.pulse;
+    }, 5000);
+
+    this.state.run.distTimer = setInterval(() => {
+      if (this.state.run.paused) return;
+      if (this._gpsDistance > 0) return; // GPS активен — не перебиваем
+      this.state.run.distance = +(this.state.run.distance + 0.1).toFixed(1);
+      const el = document.querySelector('[data-run-distance]');
+      if (el) el.textContent = this.state.run.distance.toFixed(1);
+    }, 8000);
+  },
+
+  stopRunTimers() {
+    if (this.state.run.timer)      { clearInterval(this.state.run.timer);      this.state.run.timer = null; }
+    if (this.state.run.pulseTimer) { clearInterval(this.state.run.pulseTimer); this.state.run.pulseTimer = null; }
+    if (this.state.run.distTimer)  { clearInterval(this.state.run.distTimer);  this.state.run.distTimer = null; }
+  },
+
+  resetRun() {
+    this.stopRunTimers();
+    this.state.run = { active: false, seconds: 0, distance: 0, pulse: 124, timer: null, pulseTimer: null, distTimer: null, routeId: null, paused: false };
+  },
+
+  toggleRunPause() {
+    this.state.run.paused = !this.state.run.paused;
+    const btn = document.querySelector('[data-action="run-pause"]');
+    if (btn) btn.innerHTML = this.state.run.paused
+      ? `<div class="play-tri"></div>`
+      : `<div class="bar"></div><div class="bar"></div>`;
+  },
+
+  endRun() {
+    const routeId = this.state.params.routeId;
+    const seconds = this.state.run.seconds;
+    const distance = this.state.run.distance || 1.9;
+    this.stopRunTimers();
+    this.go('runSummary', { routeId, seconds, distance });
+  },
+
+  /* ---------- Actions ---------- */
+
+  handleAction(action, dataset) {
+    switch (action) {
+      case 'go':
+        this.go(dataset.screen, parseParams(dataset));
+        break;
+
+      case 'back':
+        if (dataset.screen) this.go(dataset.screen, parseParams(dataset));
+        else history.length > 1 ? history.back() : this.go('home');
+        break;
+
+      case 'login':
+        handleLogin();
+        break;
+
+      case 'auth-mode':
+        this.state.loginMode = dataset.mode;
+        this.render();
+        break;
+
+      case 'auth-signin':
+        handleSignIn();
+        break;
+
+      case 'auth-signup':
+        handleSignUp();
+        break;
+
+      case 'auth-google':
+        handleGoogleAuth();
+        break;
+
+      case 'skip-login':
+        this.state.user = { name: 'Гость', email: '', isPro: false };
+        this.saveUser();
+        this.go(this.state.prefs ? 'home' : 'survey');
+        break;
+
+      case 'logout': {
+        localStorage.removeItem(KEYS.USER);
+        this.state.user = null;
+        const sbOut = getSB();
+        if (sbOut) sbOut.auth.signOut().catch(() => {});
+        this.go('welcome');
+        break;
+      }
+
+      case 'survey-pick':
+        this.state.survey.answers[dataset.key] = dataset.value;
+        this.render();
+        break;
+
+      case 'survey-next':
+        handleSurveyNext();
+        break;
+
+      case 'survey-back':
+        if (this.state.survey.step > 0) {
+          this.state.survey.step -= 1;
+          this.render();
+        } else {
+          this.go('login');
+        }
+        break;
+
+      case 'open-route':
+        this.go('routeDetail', { routeId: Number(dataset.id) });
+        break;
+
+      case 'save-route':
+        toggleSavedRoute(Number(dataset.id));
+        break;
+
+      case 'start-run':
+        this.resetRun();
+        this.state.run.routeId = Number(dataset.id);
+        this.go('activeRun', { routeId: Number(dataset.id) });
+        break;
+
+      case 'run-pause':
+        this.toggleRunPause();
+        break;
+
+      case 'run-end':
+        this.endRun();
+        break;
+
+      case 'subscribe':
+        handleSubscribe();
+        break;
+
+      case 'mood-pick':
+        this.state.reflectionMood = dataset.value;
+        this.render();
+        break;
+
+      case 'save-reflection':
+        handleSaveReflection();
+        break;
+
+      case 'skip-reflection':
+        this.resetRun();
+        this.state.reflectionMood = null;
+        this.go('home');
+        break;
+
+      case 'map-filter':
+        this.state.mapFilter = dataset.id;
+        this.render();
+        break;
+
+      case 'routes-filter':
+        this.state.routesFilter = dataset.id;
+        this.render();
+        break;
+
+      case 'quick-start':
+        showQuickStartSheet();
+        break;
+
+      case 'apply-hint':
+        this.state.routesFilter = 'all';
+        showToast(`«${dataset.value}» — отмечено`);
+        break;
+
+      case 'join-event':
+        showToast('Сохранено! Напомним заранее');
+        break;
+
+      case 'follow-user':
+        showToast('Подписались');
+        break;
+
+      case 'unfollow-user':
+        showToast('Убрано');
+        break;
+    }
+  }
+};
+
+function parseParams(ds) {
+  const out = {};
+  for (const k in ds) {
+    if (k === 'action' || k === 'screen') continue;
+    out[k] = ds[k];
+  }
+  if (out.routeId) out.routeId = Number(out.routeId);
+  if (out.id) out.id = Number(out.id);
+  return out;
+}
+
+/* ---------- Делегирование событий ---------- */
+
+document.addEventListener('click', (e) => {
+  const root = document.getElementById('hdn-app');
+  if (!root || !root.contains(e.target)) return;
+  const btn = e.target.closest('[data-action]');
+  if (!btn) return;
+  App.handleAction(btn.dataset.action, btn.dataset);
+});
+
+document.addEventListener('input', (e) => {
+  if (e.target.matches('.input[name="name"], .input[name="email"], .input[name="password"]')) {
+    const email    = document.querySelector('.input[name="email"]');
+    const password = document.querySelector('.input[name="password"]');
+    const btnSI = document.querySelector('[data-action="auth-signin"]');
+    const btnSU = document.querySelector('[data-action="auth-signup"]');
+    const ready = email && email.value.trim() && password && password.value.trim();
+    if (btnSI) btnSI.disabled = !ready;
+    if (btnSU) btnSU.disabled = !ready;
+  }
+});
+
+/* ============================================================
+   ACTION HANDLERS
+   ============================================================ */
+
+/* ============================================================
+   ROUTE BOTTOM SHEET — показывается по тапу на маркер карты
+   ============================================================ */
+
+function showRouteBottomSheet(route, userLocation) {
+  // Убираем старый
+  const oldSheet = document.getElementById('hdn-route-sheet');
+  const oldBackdrop = document.getElementById('hdn-sheet-backdrop');
+  if (oldSheet) oldSheet.remove();
+  if (oldBackdrop) oldBackdrop.remove();
+
+  const isPro  = App.state.user && App.state.user.isPro;
+  const locked = route.isPro && !isPro;
+  const distM  = distToRouteStart(route, userLocation);
+  const distHtml = distM != null
+    ? `<span class="dist-badge" style="font-size:12px">📍 ${formatDistToStart(distM)} от тебя</span>`
+    : '';
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'hdn-sheet-backdrop';
+  backdrop.className = 'hdn-sheet-backdrop';
+  document.body.appendChild(backdrop);
+
+  const sheet = document.createElement('div');
+  sheet.id = 'hdn-route-sheet';
+  sheet.className = 'hdn-bottom-sheet';
+  sheet.innerHTML = `
+    <div class="hdn-sheet-handle"></div>
+    <div class="hdn-sheet-body">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div style="min-width:0">
+          <span style="font:400 11px/1 'Forma DJR',sans-serif;color:var(--asphalt);letter-spacing:.04em;text-transform:uppercase">${esc(route.type)}</span>
+          <div style="font:700 22px/1.1 'Forma DJR Display',sans-serif;color:#fff;margin-top:4px">${esc(route.title)}</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap">
+            <span style="font:400 13px/1 'Forma DJR',sans-serif;color:var(--asphalt)">${esc(route.distanceLabel)} · ${esc(route.durationLabel)}</span>
+            ${distHtml}
+          </div>
+        </div>
+        <button id="hdn-sheet-close" style="background:rgba(255,255,255,0.08);border:none;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;cursor:pointer;flex-shrink:0">✕</button>
+      </div>
+      <div style="margin-top:20px">
+        ${locked
+          ? `<button id="hdn-sheet-action" class="btn-secondary" style="width:100%">Открыть PRO 🔒</button>`
+          : `<button id="hdn-sheet-action" class="btn-primary" style="width:100%;font-size:16px">GO — Побежать</button>`}
+      </div>
+    </div>
+  `;
+  document.body.appendChild(sheet);
+
+  const close = () => { sheet.remove(); backdrop.remove(); };
+
+  document.getElementById('hdn-sheet-close').addEventListener('click', close);
+  backdrop.addEventListener('click', close);
+  document.getElementById('hdn-sheet-action').addEventListener('click', () => {
+    close();
+    if (locked) {
+      App.go('paywall', { routeId: route.id });
+    } else {
+      App.resetRun();
+      App.state.run.routeId = route.id;
+      App.go('activeRun', { routeId: route.id });
+    }
+  });
+}
+
+function showQuickStartSheet() {
+  const old = document.getElementById('hdn-qs-sheet');
+  const oldBd = document.getElementById('hdn-qs-backdrop');
+  if (old) old.remove();
+  if (oldBd) oldBd.remove();
+
+  const backdrop = document.createElement('div');
+  backdrop.id = 'hdn-qs-backdrop';
+  backdrop.className = 'hdn-sheet-backdrop';
+  document.body.appendChild(backdrop);
+
+  const sheet = document.createElement('div');
+  sheet.id = 'hdn-qs-sheet';
+  sheet.className = 'hdn-bottom-sheet';
+  sheet.innerHTML = `
+    <div class="hdn-sheet-handle"></div>
+    <div class="hdn-sheet-body">
+      <div style="font:700 22px/1.1 'Forma DJR Display',sans-serif;color:#fff;margin-bottom:6px">Быстрый старт</div>
+      <div style="font:400 14px/1.4 'Forma DJR',sans-serif;color:var(--asphalt);margin-bottom:20px">Выбери дистанцию — построим маршрут рядом.</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        ${[{km:3,label:'3 км',hint:'~18 мин'},{km:5,label:'5 км',hint:'~28 мин'},{km:10,label:'10 км',hint:'~55 мин'}].map(o => `
+          <button class="qs-opt" data-km="${o.km}" style="display:flex;justify-content:space-between;align-items:center;padding:16px 18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;color:#fff;font:500 16px 'Forma DJR';cursor:pointer">
+            <span>${o.label}</span>
+            <span style="font:400 13px 'Forma DJR';color:var(--asphalt)">${o.hint}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  document.body.appendChild(sheet);
+
+  const close = () => { sheet.remove(); backdrop.remove(); };
+  backdrop.addEventListener('click', close);
+  sheet.querySelectorAll('.qs-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const km = Number(btn.dataset.km);
+      close();
+      handleQuickStart(km);
+    });
+  });
+}
+
+function handleQuickStart(distanceKm) {
+  const loc = App.state.userLocation;
+  if (!loc.available) {
+    showToast('Нет GPS — включи геолокацию');
+    return;
+  }
+  const path = generateSimpleRoute(loc.lat, loc.lng, distanceKm);
+  const syntheticRoute = {
+    id: 99,
+    title: `Быстрый ${distanceKm} км`,
+    type: 'Свободный маршрут',
+    description: '',
+    vibe: '',
+    distanceLabel: `${distanceKm} км`,
+    durationLabel: `~${Math.round(distanceKm * 6)} мин`,
+    distance: String(distanceKm),
+    duration: String(distanceKm * 6),
+    elevation: '—', elevationLabel: '—',
+    friends: '—', friendsLabel: '—',
+    mood: '+5',
+    level: 'легко',
+    tags: [],
+    isPro: false,
+    center: [loc.lat, loc.lng],
+    path
+  };
+  App.resetRun();
+  App.state.run.routeId = null;
+  App._quickStartRoute = syntheticRoute;
+  App.go('activeRun', { routeId: null, quickStart: true });
+}
+
+function handleLogin() {
+  handleSignIn();
+}
+
+async function handleSignIn() {
+  const email    = (document.querySelector('.input[name="email"]')    || {}).value || '';
+  const password = (document.querySelector('.input[name="password"]') || {}).value || '';
+  if (!email || !password) { showToast('Заполни email и пароль'); return; }
+
+  const sb = getSB();
+  if (sb) {
+    const btn = document.querySelector('[data-action="auth-signin"]');
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      showToast(error.message.includes('Invalid') ? 'Неверный email или пароль' : error.message);
+      if (btn) { btn.disabled = false; btn.textContent = 'Войти'; }
+      return;
+    }
+    const u = data.user;
+    App.state.user = { name: u.user_metadata?.name || email.split('@')[0], email, isPro: false, uid: u.id };
+    App.saveUser();
+    App.go(App.state.prefs ? 'home' : 'survey');
+  } else {
+    // Fallback: localStorage без Supabase
+    App.state.user = { name: email.split('@')[0], email, isPro: false };
+    App.saveUser();
+    App.go(App.state.prefs ? 'home' : 'survey');
+  }
+}
+
+async function handleSignUp() {
+  const name     = (document.querySelector('.input[name="name"]')     || {}).value || '';
+  const email    = (document.querySelector('.input[name="email"]')    || {}).value || '';
+  const password = (document.querySelector('.input[name="password"]') || {}).value || '';
+  if (!name || !email || !password) { showToast('Заполни все поля'); return; }
+  if (password.length < 6) { showToast('Пароль — минимум 6 символов'); return; }
+
+  const sb = getSB();
+  if (sb) {
+    const btn = document.querySelector('[data-action="auth-signup"]');
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    const { data, error } = await sb.auth.signUp({
+      email, password,
+      options: { data: { name: name.trim() } }
+    });
+    if (error) {
+      showToast(error.message);
+      if (btn) { btn.disabled = false; btn.textContent = 'Создать аккаунт'; }
+      return;
+    }
+    App.state.user = { name: name.trim(), email, isPro: false, uid: data.user?.id };
+    App.saveUser();
+    showToast('Аккаунт создан ✓');
+    App.go(App.state.prefs ? 'home' : 'survey');
+  } else {
+    App.state.user = { name: name.trim(), email, isPro: false };
+    App.saveUser();
+    App.go(App.state.prefs ? 'home' : 'survey');
+  }
+}
+
+async function handleGoogleAuth() {
+  const sb = getSB();
+  if (sb) {
+    const { error } = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.href }
+    });
+    if (error) showToast(error.message);
+  } else {
+    showToast('Настрой Supabase для входа через Google');
+  }
+}
+
+function handleSurveyNext() {
+  const step = App.state.survey.step;
+  const q = SURVEY[step];
+  if (!App.state.survey.answers[q.key]) return;
+
+  if (step < SURVEY.length - 1) {
+    App.state.survey.step += 1;
+    App.render();
+  } else {
+    App.state.prefs = { ...App.state.survey.answers };
+    App.savePrefs();
+    App.state.survey = { step: 0, answers: {} };
+    App.go('home');
+  }
+}
+
+function toggleSavedRoute(id) {
+  if (App.state.saved.includes(id)) {
+    App.state.saved = App.state.saved.filter(x => x !== id);
+    showToast('Убрано из сохранённых');
+  } else {
+    App.state.saved.push(id);
+    showToast('Маршрут сохранён');
+  }
+  App.saveSaved();
+  App.render();
+}
+
+function handleSubscribe() {
+  if (!App.state.user) return;
+  App.state.user.isPro = true;
+  App.saveUser();
+  showToast('Подписка активирована ✓');
+  const routeId = App.state.params.routeId;
+  setTimeout(() => {
+    if (routeId) App.go('routeDetail', { routeId });
+    else App.go('home');
+  }, 1400);
+}
+
+function handleSaveReflection() {
+  if (!App.state.reflectionMood) {
+    showToast('Выбери настроение или пропусти');
+    return;
+  }
+  const note = (document.querySelector('.textarea[name="note"]') || {}).value || '';
+  const routeId = App.state.params.routeId;
+  const route = findRoute(routeId);
+  const seconds = App.state.params.seconds || App.state.run.seconds;
+  const distance = App.state.params.distance || App.state.run.distance || 1.9;
+
+  const moodObj = MOODS.find(m => m.key === App.state.reflectionMood);
+  const moodStr = moodObj ? `${moodObj.emoji} ${moodObj.label}` : App.state.reflectionMood || '';
+
+  App.state.history.push({
+    id: Date.now(),
+    routeId,
+    routeTitle: route ? route.title : 'Свободный маршрут',
+    mood: moodStr,
+    note: note.trim(),
+    distance: distance.toFixed ? `${distance.toFixed(1)} км` : `${distance} км`,
+    duration: fmtTime(seconds || 0),
+    date: new Date().toISOString()
+  });
+  App.saveHistory();
+
+  App.resetRun();
+  App.state.reflectionMood = null;
+  App.go('home');
+  setTimeout(() => showToast('Пробежка сохранена'), 200);
+}
+
+/* ============================================================
+   КОМПОНЕНТЫ
+   ============================================================ */
+
+function BottomNav(active) {
+  const item = (id, screen, label, icon) => `
+    <div class="nav-item ${active === id ? 'active' : ''}" data-action="go" data-screen="${screen}">
+      ${icon}
+      <span class="nav-label">${label}</span>
+    </div>
+  `;
+  const navGoItem = `
+    <div class="nav-item nav-item-go" data-action="go" data-screen="map">
+      <button class="nav-go" type="button">GO</button>
+      <span class="nav-go-label">Карта</span>
+    </div>
+  `;
+  return `
+    <nav class="bottom-nav">
+      <div class="sidebar-logo">${Logo()}</div>
+      ${item('home',      'home',      'Главная',   ICONS.home)}
+      ${item('search',    'routes',    'Маршруты',  ICONS.search)}
+      ${navGoItem}
+      ${item('community', 'community', 'Комьюнити', ICONS.community)}
+      ${item('profile',   'profile',   'Профиль',   ICONS.profile)}
+    </nav>
+  `;
+}
+
+const LVL_PCT = { 'очень легко': 10, 'легко': 30, 'спокойно': 50, 'средне': 60, 'средняя': 60 };
+
+function RouteCardH(route, userIsPro, userLocation) {
+  const locked = route.isPro && !userIsPro;
+  const pct = LVL_PCT[route.level] || 30;
+  const distM = distToRouteStart(route, userLocation);
+  const distHtml = distM != null
+    ? `<span class="dist-badge">📍 ${formatDistToStart(distM)} от тебя</span>`
+    : '';
+  return `
+    <div class="route-card-h" data-action="open-route" data-id="${route.id}">
+      <div class="thumb" id="rcard-${route.id}" style="position:relative;overflow:hidden">
+        ${locked ? `<div class="lock" style="z-index:10">🔒</div>` : ''}
+        <div class="map-click-guard" style="position:absolute;inset:0;z-index:5;cursor:pointer"></div>
+      </div>
+      <div class="info">
+        <div class="name">${esc(route.title)}</div>
+        <div class="meta">${esc(route.durationLabel)} · ${esc(route.type)}</div>
+        ${route.vibe ? `<div class="vibe-text">${esc(route.vibe)}</div>` : ''}
+        ${distHtml}
+        <div class="lvl-bar">
+          <span class="lvl">Lvl ${pct}%</span>
+          <div class="lvl-track"><div class="lvl-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function RouteCardV(route, userIsPro, userLocation) {
+  const locked = route.isPro && !userIsPro;
+  const pct = LVL_PCT[route.level] || 30;
+  const distM = distToRouteStart(route, userLocation);
+  const distHtml = distM != null
+    ? `<span class="dist-badge">📍 ${formatDistToStart(distM)} от тебя</span>`
+    : '';
+  return `
+    <div class="route-card-v" data-action="open-route" data-id="${route.id}">
+      <div class="card-thumb" style="position:relative" id="rcardv-${route.id}">
+        <div class="card-thumb-badge" style="z-index:10;position:absolute;top:12px;left:12px">
+          ${route.isPro ? `<span class="badge badge-pro">PRO ${locked ? '🔒' : ''}</span>` : `<span class="badge badge-free">FREE</span>`}
+        </div>
+        <div class="map-click-guard" style="position:absolute;inset:0;z-index:5;cursor:pointer"></div>
+      </div>
+      <div class="card-body">
+        <div class="t-h2">${esc(route.title)}</div>
+        ${route.vibe ? `<p style="font:italic 400 13px/1.4 'Forma DJR',sans-serif;color:var(--asphalt);margin:2px 0 6px">${esc(route.vibe)}</p>` : ''}
+        <div class="row" style="gap:6px;flex-wrap:wrap">
+          ${route.tags.map(t => `<span class="btn-pill-off" style="pointer-events:none">${esc(t)}</span>`).join('')}
+        </div>
+        <div class="row-between" style="align-items:center">
+          <div class="t-caption">${esc(route.distanceLabel)} · ${esc(route.durationLabel)}</div>
+          <span style="font:400 12px/1 'Ndot 47',monospace;color:var(--breath)">Lvl ${pct}%</span>
+        </div>
+        ${distHtml}
+        <div class="lvl-track" style="margin-top:4px"><div class="lvl-fill" style="width:${pct}%"></div></div>
+        ${locked
+          ? `<button class="btn-secondary" data-action="open-route" data-id="${route.id}">Pro — Открыть 🔒</button>`
+          : `<button class="btn-primary" data-action="open-route" data-id="${route.id}">Открыть</button>`}
+      </div>
+    </div>
+  `;
+}
+
+function UserCardSm(u) {
+  return `
+    <div class="user-card">
+      <div class="row">
+        <div class="avatar avatar-44">${esc(u.initials)}</div>
+        <div class="col-6" style="min-width:0;flex:1">
+          <div class="user-name">${esc(u.name)}</div>
+        </div>
+      </div>
+      <div class="user-desc">${esc(u.desc)}</div>
+      <div class="user-actions">
+        <button class="btn-ghost" data-action="follow-user" data-name="${esc(u.name)}">Подписаться</button>
+        <button class="btn-muted" data-action="unfollow-user">Убрать</button>
+      </div>
+    </div>
+  `;
+}
+
+function Logo() {
+  return `
+    <div class="hdn-logo" style="display:flex;align-items:center;gap:9px;color:var(--white)">
+      ${LOGO_BIRD_SVG}
+      ${LOGO_HIDDEN_SVG}
+    </div>
+  `;
+}
+
+/* ============================================================
+   ЭКРАНЫ
+   ============================================================ */
+
+const Screens = {
+
+  /* ---------- 1. WELCOME ---------- */
+  welcome(state) {
+    return `
+      <section class="screen" style="padding:0 20px;justify-content:space-between">
+        <div style="padding-top:48px">${Logo()}</div>
+        <div class="col" style="flex:1;justify-content:center;gap:24px;padding:48px 0">
+          <p class="t-body">Бег. Маршруты. Своё настроение.</p>
+          <h1 class="t-h1">Беги не ради<br/>цифр</h1>
+          <p class="t-body">Выбери состояние — мы подберём маршрут рядом.</p>
+        </div>
+        <div class="col" style="gap:12px;padding-bottom:40px">
+          <button class="btn-primary"   data-action="go" data-screen="login">Войти</button>
+          <button class="btn-secondary" data-action="skip-login">Продолжить без аккаунта</button>
+          <p class="t-caption" style="text-align:center;opacity:0.6;margin-top:8px">Без давления. Без соревнования.</p>
+        </div>
+      </section>
+    `;
+  },
+
+  /* ---------- 2. LOGIN ---------- */
+  login(state) {
+    const mode = state.loginMode || 'signin';
+    const isSignIn = mode === 'signin';
+    return `
+      <section class="screen" style="padding:0 20px">
+        <button class="btn-icon screen-back" data-action="go" data-screen="welcome" aria-label="Назад">←</button>
+
+        <div style="padding-top:72px">
+          <h1 class="t-h1">${isSignIn ? 'Войти' : 'Создать аккаунт'}</h1>
+          <p class="t-body" style="margin-top:8px">${isSignIn ? 'Рады видеть тебя снова.' : 'Это займёт 30 секунд.'}</p>
+        </div>
+
+        <!-- Переключатель режима -->
+        <div style="display:flex;gap:0;margin-top:28px;border:1px solid var(--border);border-radius:10px;overflow:hidden">
+          <button data-action="auth-mode" data-mode="signin"
+                  style="flex:1;padding:10px;font:500 14px 'Forma DJR';border:none;cursor:pointer;transition:background 0.2s;
+                         background:${isSignIn ? 'var(--surface)' : 'transparent'};
+                         color:${isSignIn ? 'var(--white)' : 'var(--asphalt)'}">Войти</button>
+          <button data-action="auth-mode" data-mode="signup"
+                  style="flex:1;padding:10px;font:500 14px 'Forma DJR';border:none;cursor:pointer;transition:background 0.2s;
+                         background:${!isSignIn ? 'var(--surface)' : 'transparent'};
+                         color:${!isSignIn ? 'var(--white)' : 'var(--asphalt)'}">Регистрация</button>
+        </div>
+
+        <div class="col-16" style="margin-top:24px">
+          ${!isSignIn ? `
+          <div class="col-6">
+            <label class="t-label" for="hdn-name">Имя</label>
+            <input id="hdn-name" class="input" name="name" placeholder="Например, Михаил" autocomplete="name"/>
+          </div>` : ''}
+          <div class="col-6">
+            <label class="t-label" for="hdn-email">Email</label>
+            <input id="hdn-email" class="input" name="email" type="email" placeholder="твой@email.com" autocomplete="email"/>
+          </div>
+          <div class="col-6">
+            <label class="t-label" for="hdn-password">Пароль</label>
+            <input id="hdn-password" class="input" name="password" type="password" placeholder="••••••••" autocomplete="${isSignIn ? 'current-password' : 'new-password'}"/>
+          </div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <div class="col" style="gap:12px;padding-bottom:40px">
+          <button class="btn-primary" data-action="${isSignIn ? 'auth-signin' : 'auth-signup'}">
+            ${isSignIn ? 'Войти' : 'Создать аккаунт'}
+          </button>
+
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="flex:1;height:1px;background:var(--border)"></div>
+            <span class="t-caption" style="color:var(--asphalt)">или</span>
+            <div style="flex:1;height:1px;background:var(--border)"></div>
+          </div>
+
+          <button class="btn-secondary" data-action="auth-google"
+                  style="display:flex;align-items:center;justify-content:center;gap:10px">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/><path d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/></svg>
+            Войти через Google
+          </button>
+
+          <button data-action="skip-login"
+                  style="background:none;color:var(--asphalt);font:400 14px 'Forma DJR';text-align:center;cursor:pointer;padding:8px;text-decoration:underline">
+            Продолжить без аккаунта
+          </button>
+        </div>
+      </section>
+    `;
+  },
+
+  /* ---------- 3. SURVEY ---------- */
+  survey(state) {
+    const step = state.survey.step;
+    const total = SURVEY.length;
+    const q = SURVEY[step];
+    const picked = state.survey.answers[q.key];
+    const progress = ((step + (picked ? 1 : 0)) / total) * 100;
+
+    return `
+      <section class="screen" style="padding:0 20px">
+        <div style="padding-top:24px">
+          <div class="progress"><div class="progress-fill" style="width:${progress}%"></div></div>
+          <div class="row-between" style="margin-top:10px">
+            <span class="t-label">${step + 1} из ${total}</span>
+            <button class="t-label" style="background:none;cursor:pointer;color:var(--asphalt);text-decoration:underline" data-action="survey-back">Назад</button>
+          </div>
+        </div>
+
+        <div class="col-6" style="margin-top:32px">
+          <h2 class="t-h1" style="font-size:32px">${esc(q.title)}</h2>
+          <p class="t-body">${esc(q.subtitle)}</p>
+        </div>
+
+        <div class="col" style="gap:10px;margin-top:24px">
+          ${q.options.map(opt => `
+            <button class="${picked === opt ? 'btn-pill-lg' : 'btn-pill-lg-off'}"
+                    data-action="survey-pick" data-key="${esc(q.key)}" data-value="${esc(opt)}">
+              ${esc(opt)}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="spacer"></div>
+        <button class="btn-primary" data-action="survey-next" ${picked ? '' : 'disabled'} style="margin-bottom:40px">
+          ${step === total - 1 ? 'Готово →' : 'Дальше'}
+        </button>
+      </section>
+    `;
+  },
+
+  /* ---------- 4. HOME ---------- */
+  home(state) {
+    const user = state.user || { name: 'друг', isPro: false };
+    const reco = recommendRoute(state.prefs);
+    const free = ROUTES.filter(r => !r.isPro);
+    const pro  = ROUTES.filter(r => r.isPro);
+
+    const recoDistM = distToRouteStart(reco, state.userLocation);
+    const showReco  = !state.userLocation.available || recoDistM == null || recoDistM <= 3000;
+
+    return `
+      <section class="screen has-nav">
+        <div class="screen-inner" style="padding-top:40px">
+          <div class="row-between" style="align-items:flex-start;gap:16px">
+            <div class="col-6" style="flex:1;min-width:0">
+              <span class="t-label">${esc(getGreeting(user))}</span>
+              <h1 class="t-h1" style="margin-top:4px">${esc(getHomeSubtitle(state.history))}</h1>
+            </div>
+            <button class="avatar avatar-44" data-action="go" data-screen="profile" style="cursor:pointer;border:none;padding:0;flex-shrink:0;margin-top:4px">${esc(getInitial(user.name))}</button>
+          </div>
+        </div>
+
+        <div class="screen-inner" style="padding-top:28px">
+          ${showReco ? `
+          <div class="reco-card" data-action="open-route" data-id="${reco.id}" style="cursor:pointer">
+            <div class="reco-thumb" id="rcard-reco-${reco.id}" style="position:relative;overflow:hidden">
+              <div class="map-click-guard" style="position:absolute;inset:0;z-index:5;cursor:pointer"></div>
+            </div>
+            <div class="reco-body" style="padding:16px">
+              <span class="badge badge-recommend">РЕКОМЕНДУЕМ</span>
+              <div class="reco-name" style="margin-top:8px">${esc(reco.title)}</div>
+              <div class="reco-meta">${esc(reco.distanceLabel)} · ${esc(reco.durationLabel)}</div>
+              ${reco.vibe ? `<div style="font:italic 400 13px/1.4 'Forma DJR',sans-serif;color:var(--asphalt);margin-top:4px">${esc(reco.vibe)}</div>` : ''}
+              <div style="margin-top:auto;padding-top:12px">
+                <button class="btn-ghost" data-action="open-route" data-id="${reco.id}">Открыть маршрут</button>
+              </div>
+            </div>
+          </div>
+          ` : `
+          <div class="reco-card" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;cursor:default">
+            <div style="font:700 20px/1.2 'Forma DJR Display',sans-serif;color:#fff;margin-bottom:8px">Быстрый старт</div>
+            <div style="font:400 14px/1.5 'Forma DJR',sans-serif;color:var(--asphalt);margin-bottom:20px">Ближайшие маршруты далеко. Построим маршрут прямо здесь.</div>
+            <button class="btn-primary" data-action="quick-start">Бежать отсюда</button>
+          </div>
+          `}
+        </div>
+
+        <div class="screen-inner" style="padding-top:20px">
+          <div class="streak-card" style="padding:20px">
+            <div class="streak-icon">${ICONS.runner}</div>
+            <div class="col-6" style="min-width:0;gap:4px">
+              <div class="streak-num">${calcStreak(state.history)} дн.</div>
+              <div class="streak-label">Твой ритм</div>
+              <div class="streak-hint">Можно бежать. Можно идти. Никакого давления.</div>
+            </div>
+            <button class="btn-go-sm" data-action="go" data-screen="map" aria-label="Запустить">GO</button>
+          </div>
+        </div>
+
+        ${!user.isPro ? `
+        <div class="screen-inner" style="padding-top:4px">
+          <div style="padding:12px 16px;background:var(--surface);border-radius:10px;border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px">
+            <span style="font:400 13px/1.4 'Forma DJR',sans-serif;color:var(--asphalt)">Hidden Pro помнит каждую твою пробежку.</span>
+            <button class="btn-ghost" style="white-space:nowrap;font-size:12px;padding:6px 12px" data-action="go" data-screen="paywall">Подробнее</button>
+          </div>
+        </div>
+        ` : ''}
+
+        <div class="section" style="margin-top:40px">
+          <div class="section-head">
+            <h2 class="t-h2">Бесплатные маршруты</h2>
+            <span class="t-label">${free.length}</span>
+          </div>
+        </div>
+        <div class="scroll-row">
+          ${sortRoutesByDistance(free, state.userLocation).map(r => RouteCardH(r, user.isPro, state.userLocation)).join('')}
+        </div>
+
+        <div class="section" style="margin-top:32px">
+          <div class="section-head">
+            <h2 class="t-h2">Только с Pro</h2>
+            <span class="t-label">${user.isPro ? 'открыто' : 'для подписчиков'}</span>
+          </div>
+        </div>
+        <div class="scroll-row">
+          ${pro.map(r => RouteCardH(r, user.isPro, state.userLocation)).join('')}
+        </div>
+
+        <div class="section" style="margin-top:32px">
+          <div class="section-head">
+            <h2 class="t-h2">На кого подписаться</h2>
+            <span class="t-accent">Смотреть всех</span>
+          </div>
+        </div>
+        <div class="scroll-row" style="padding-bottom:24px">
+          ${MOCK_USERS.map(u => UserCardSm(u)).join('')}
+        </div>
+
+        ${BottomNav('home')}
+      </section>
+    `;
+  },
+
+  /* ---------- 5. MAP ---------- */
+  map(state) {
+    const user = state.user || { name: 'друг', isPro: false };
+    return `
+      <section class="map-screen has-nav">
+        <div class="map-canvas-wrap">
+          <div id="map-canvas" class="map-canvas"></div>
+        </div>
+
+        <div class="map-head">
+          <div class="row" style="gap:10px">
+            <div class="avatar avatar-36">${esc(getInitial(user.name))}</div>
+            <span class="t-label">Маршруты</span>
+          </div>
+          <h1 class="t-h1">Давай выберем<br/>маршрут</h1>
+          <div class="row" style="gap:8px">
+            <span class="t-body underline">Быстрый старт</span>
+            <span class="t-body">·</span>
+            <span class="t-body">Искать маршрут</span>
+          </div>
+
+          <div class="input-search-wrap">
+            <span class="input-search-icon">${ICONS.searchIcon}</span>
+            <input class="input-search" placeholder="Спокойный, у воды, вечерний..."/>
+          </div>
+
+          <div class="filter-row">
+            ${SEARCH_HINTS.map(h => `<button class="btn-pill-off" data-action="apply-hint" data-value="${esc(h)}">${esc(h)}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="map-overlay-bottom">
+          <div class="filter-row" style="margin-bottom:10px">
+            ${FILTERS.map(f => `
+              <button class="${state.mapFilter === f.id ? 'btn-pill' : 'btn-pill-off'}"
+                      data-action="map-filter" data-id="${f.id}">${esc(f.label)}</button>
+            `).join('')}
+          </div>
+          <div class="scroll-row">
+            ${sortRoutesByDistance(App.filterRoutesForMap(), state.userLocation).map(r => RouteCardH(r, user.isPro, state.userLocation)).join('')}
+          </div>
+        </div>
+
+        ${BottomNav('search')}
+      </section>
+    `;
+  },
+
+  /* ---------- 6. ROUTES ---------- */
+  routes(state) {
+    const isPro = state.user && state.user.isPro;
+    const list = App.filterRoutesForList();
+    return `
+      <section class="screen has-nav">
+        <div class="screen-pad col-16">
+          <h1 class="t-h1">Маршруты</h1>
+          <div class="input-search-wrap">
+            <span class="input-search-icon">${ICONS.searchIcon}</span>
+            <input class="input-search" placeholder="Давай найдём маршрут"/>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          ${FILTERS.map(f => `
+            <button class="${state.routesFilter === f.id ? 'btn-pill' : 'btn-pill-off'}"
+                    data-action="routes-filter" data-id="${f.id}">${esc(f.label)}</button>
+          `).join('')}
+        </div>
+
+        <div class="section" style="margin-top:24px;padding-bottom:32px">
+          ${list.length === 0
+            ? `<p class="t-body">По этому фильтру пока ничего нет.</p>`
+            : sortRoutesByDistance(list, state.userLocation).map(r => RouteCardV(r, isPro, state.userLocation)).join('')
+          }
+        </div>
+
+        ${BottomNav('search')}
+      </section>
+    `;
+  },
+
+  /* ---------- 7. ROUTE DETAIL ---------- */
+  routeDetail(state) {
+    const route = findRoute(state.params.routeId);
+    if (!route) {
+      return `<section class="screen screen-pad">
+        <button class="btn-icon screen-back" data-action="go" data-screen="routes">←</button>
+        <p class="t-body" style="margin-top:64px">Маршрут не найден.</p>
+      </section>`;
+    }
+
+    const isPro = state.user && state.user.isPro;
+    if (route.isPro && !isPro) return Screens.paywall(state);
+
+    const saved = state.saved.includes(route.id);
+
+    return `
+      <section class="screen">
+        <div style="position:relative;height:52vh">
+          <div id="map-canvas" class="map-canvas"></div>
+          <button class="btn-icon" style="position:absolute;top:56px;left:16px;z-index:600;color:${saved ? 'var(--breath)' : 'var(--white)'}"
+                  data-action="save-route" data-id="${route.id}" aria-label="Сохранить">${ICONS.bookmark}</button>
+          <button class="btn-icon" style="position:absolute;top:56px;right:16px;z-index:600"
+                  data-action="go" data-screen="routes" aria-label="Закрыть">✕</button>
+          <div style="position:absolute;bottom:-48px;left:50%;transform:translateX(-50%);z-index:600">
+            <button class="btn-go" data-action="start-run" data-id="${route.id}" aria-label="Старт">GO</button>
+          </div>
+        </div>
+
+        <div style="padding:64px 20px 28px" class="col-16">
+          <div class="col-6">
+            <span class="t-label">Бег</span>
+            <h1 class="t-h1">${esc(route.title)}</h1>
+            <div class="type-dot">${esc(route.type)}<span class="city">· Moscow, Russia</span></div>
+          </div>
+
+          <div class="stat-grid" style="margin-top:8px">
+            <div class="stat"><span class="stat-value">${esc(route.distance)}km</span><span class="stat-label">Длина</span></div>
+            <div class="stat"><span class="stat-value">${esc(route.elevation)}</span><span class="stat-label">Подъём</span></div>
+            <div class="stat"><span class="stat-value">${esc(route.duration.replace('–', '–'))}</span><span class="stat-label">Время</span></div>
+            <div class="stat"><span class="stat-value">${esc(route.friends)}</span><span class="stat-label">Друзей</span></div>
+            <div class="stat"><span class="stat-value">${esc(route.mood)}</span><span class="stat-label">К настрою</span></div>
+            <div class="stat"><span class="stat-value">${esc(route.level.split(' ')[0])}</span><span class="stat-label">Темп</span></div>
+          </div>
+
+          <p class="t-body" style="margin-top:8px">${esc(route.description)}</p>
+
+          <div class="col-6">
+            <span class="t-label">Кто уже бегает</span>
+            <div class="avatar-stack">
+              ${MOCK_USERS.map(u => `<div class="avatar">${esc(u.initials)}</div>`).join('')}
+              <div class="avatar" style="background:var(--surface);color:var(--asphalt);border:none">+12</div>
+            </div>
+          </div>
+
+          <div class="col" style="gap:12px;margin-top:8px">
+            <button class="btn-secondary" data-action="save-route" data-id="${route.id}">
+              ${saved ? '✓ Маршрут сохранён' : 'Сохранить маршрут'}
+            </button>
+            <button class="btn-primary" data-action="start-run" data-id="${route.id}">Побежать</button>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  /* ---------- 8. PAYWALL ---------- */
+  paywall(state) {
+    const routeId = state.params.routeId;
+    return `
+      <section class="screen" style="padding:0 20px">
+        <button class="btn-icon screen-close" data-action="go" data-screen="${routeId ? 'routes' : 'profile'}" aria-label="Закрыть">✕</button>
+
+        <div class="col-16" style="padding-top:88px">
+          <h1 class="t-h1">Hidden Pro<br/>помнит тебя</h1>
+          <p class="t-body">Твои маршруты. Твои настроения. Твой ритм. Всё здесь.</p>
+        </div>
+
+        <div class="col" style="gap:12px;margin-top:32px">
+          <div class="plan plan-featured">
+            <span class="badge badge-recommend" style="align-self:flex-start">ВЫГОДНЕЕ</span>
+            <span class="plan-label">${SUBSCRIPTION_PRICES.yearly.label}</span>
+            <span class="plan-sub">${SUBSCRIPTION_PRICES.yearly.perMonth} · <span class="t-strike">299 ₽</span></span>
+          </div>
+          <div class="plan">
+            <span class="plan-label">${SUBSCRIPTION_PRICES.monthly.label}</span>
+            <span class="plan-sub">без обязательств, можно отменить</span>
+          </div>
+        </div>
+
+        <div class="col" style="gap:14px;margin-top:28px">
+          ${PRO_BENEFITS.map(b => `
+            <div class="benefit"><span class="benefit-check">✓</span><span>${esc(b)}</span></div>
+          `).join('')}
+        </div>
+
+        <div class="spacer"></div>
+        <button class="btn-primary" data-action="subscribe" ${routeId ? `data-route-id="${routeId}"` : ''}>Оформить подписку</button>
+        <p class="t-caption" style="text-align:center;opacity:0.5;margin:12px 0 32px">Отменить можно в любой момент</p>
+      </section>
+    `;
+  },
+
+  /* ---------- 9. ACTIVE RUN ---------- */
+  activeRun(state) {
+    const route = findRoute(state.params.routeId);
+    const distance = (state.run.distance || 0).toFixed(1);
+    return `
+      <section class="run-screen">
+        <div class="run-map" style="position:relative">
+          <div id="map-canvas" class="map-canvas"></div>
+          <!-- Навигационная стрелка -->
+          <div class="nav-arrow-overlay">
+            <div class="nav-arrow" id="nav-arrow">
+              <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+                <path d="M16 6L16 26M16 6L8 14M16 6L24 14"
+                      stroke="#9FD3F5" stroke-width="2.5"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="nav-hint" id="nav-hint">прямо</div>
+          </div>
+          <button class="btn-icon map-close" data-action="run-end" aria-label="Свернуть">✕</button>
+        </div>
+
+        <div class="run-panel">
+          <div class="run-title">${route ? esc(route.title) : 'Свободный маршрут'}</div>
+
+          <div class="run-metrics">
+            <div class="run-metric"><span class="v">5'13"</span><span class="l">Темп</span></div>
+            <div class="run-metric"><span class="v" data-run-pulse>${state.run.pulse}</span><span class="l">Пульс</span></div>
+            <div class="run-metric"><span class="v" data-run-time>${fmtTime(state.run.seconds)}</span><span class="l">Время</span></div>
+          </div>
+
+          <div class="run-distance-wrap">
+            <span class="t-dot-xl"><span data-run-distance>${distance}</span></span>
+            <span class="t-caption" style="font-size:14px">Километров</span>
+          </div>
+
+          <p class="run-phrase">Беги в своём ритме.<br/>Можно медленнее.</p>
+
+          <div class="run-controls">
+            <button class="btn-pause" data-action="run-pause" aria-label="Пауза">
+              ${state.run.paused
+                ? `<div class="play-tri"></div>`
+                : `<div class="bar"></div><div class="bar"></div>`}
+            </button>
+            <button class="btn-circle-accent" data-action="run-end" aria-label="Завершить">
+              ${ICONS.arrow}
+            </button>
+          </div>
+
+          <div class="run-pagination">
+            <span class="dot"></span><span class="dot active"></span><span class="dot"></span>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  /* ---------- 10. RUN SUMMARY ---------- */
+  runSummary(state) {
+    const route = findRoute(state.params.routeId);
+    const seconds = state.params.seconds || 0;
+    const distance = (state.params.distance != null ? state.params.distance : 1.9).toFixed(1);
+    const calories = Math.max(40, Math.round(distance * 55));
+
+    return `
+      <section class="screen">
+        <div style="height:42vh;position:relative">
+          <div id="map-canvas" class="map-canvas"></div>
+        </div>
+
+        <div style="padding:24px 20px 32px" class="col-16">
+          <div class="col-6">
+            <span class="t-label">Готово</span>
+            <h1 class="t-h1">${distance} км</h1>
+            ${route ? `<span class="t-caption">${esc(route.title)}</span>` : ''}
+          </div>
+
+          <div class="stat-grid-summary">
+            <div class="stat"><span class="stat-value">${distance}</span><span class="stat-label">Километров</span></div>
+            <div class="stat"><span class="stat-value">5'13"</span><span class="stat-label">Темп</span></div>
+            <div class="stat"><span class="stat-value">${fmtTime(seconds)}</span><span class="stat-label">Время</span></div>
+            <div class="stat"><span class="stat-value">${calories}</span><span class="stat-label">Ккал</span></div>
+            <div class="stat"><span class="stat-value">+9</span><span class="stat-label">Друзей</span></div>
+            <div class="stat"><span class="stat-value">${state.run.pulse}</span><span class="stat-label">Пульс</span></div>
+          </div>
+
+          <p style="font:italic 400 18px/1.4 'Forma DJR',sans-serif;color:var(--white);margin-top:8px">
+            Отлично. Ты сделал это.
+          </p>
+
+          <div class="row" style="justify-content:center;gap:24px;margin-top:8px">
+            <div class="col-6" style="align-items:center;text-align:center;display:flex;flex-direction:column;gap:8px">
+              <button class="btn-circle-white" data-action="go" data-screen="home" aria-label="Домой">${ICONS.grid}</button>
+              <span class="t-caption">Домой</span>
+            </div>
+            <div class="col-6" style="align-items:center;text-align:center;display:flex;flex-direction:column;gap:8px">
+              <button class="btn-circle-accent" data-action="go" data-screen="reflection" data-route-id="${route ? route.id : ''}" data-seconds="${seconds}" data-distance="${distance}" aria-label="Дальше">${ICONS.arrow}</button>
+              <span class="t-caption">Записать</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  /* ---------- 11. REFLECTION ---------- */
+  reflection(state) {
+    const picked = state.reflectionMood; // mood key e.g. 'good'
+    const pickedObj = MOODS.find(m => m.key === picked);
+    const phrase = picked ? getRunPhrase(picked) : null;
+    return `
+      <section class="screen" style="padding:0 20px">
+        <div class="col-6" style="padding-top:56px">
+          <h1 class="t-h1">Как тебе<br/>сейчас?</h1>
+          <p class="t-body">Необязательно — просто если хочется.</p>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:32px;justify-content:center">
+          ${MOODS.map(m => `
+            <button class="${picked === m.key ? 'btn-pill' : 'btn-pill-off'}"
+                    data-action="mood-pick" data-value="${esc(m.key)}"
+                    style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 10px;flex:1;min-width:0">
+              <span style="font-size:22px">${m.emoji}</span>
+              <span style="font:400 11px/1 'Forma DJR',sans-serif;white-space:nowrap">${esc(m.label)}</span>
+            </button>
+          `).join('')}
+        </div>
+
+        ${phrase ? `
+          <div style="margin-top:20px;padding:16px 18px;background:var(--surface);border-radius:12px;border:1px solid var(--border)">
+            <p style="font:italic 400 16px/1.5 'Forma DJR',sans-serif;color:var(--white);text-align:center;margin:0">${esc(phrase)}</p>
+          </div>
+        ` : ''}
+
+        <textarea class="textarea" name="note" placeholder="Пару слов о маршруте или о себе..." style="margin-top:24px"></textarea>
+
+        <button class="btn-primary" data-action="save-reflection" style="margin-top:24px">Сохранить пробежку</button>
+
+        <button data-action="skip-reflection" style="background:none;color:var(--asphalt);text-decoration:underline;font:400 14px 'Forma DJR';text-align:center;margin:16px auto 40px;cursor:pointer;padding:10px">
+          Пропустить
+        </button>
+      </section>
+    `;
+  },
+
+  /* ---------- 12. PROFILE ---------- */
+  profile(state) {
+    const user = state.user || { name: 'Гость', email: '', isPro: false };
+    const prefs = state.prefs || {};
+    const last = state.history[state.history.length - 1];
+    const recent = state.history.slice(-3).reverse();
+
+    const totalKm = state.history.reduce((sum, h) => {
+      const d = parseFloat(h.distance);
+      return sum + (isNaN(d) ? 0 : d);
+    }, 0);
+
+    const runRouteIds = new Set(state.history.map(h => h.routeId));
+    const notRun = ROUTES.filter(r => !runRouteIds.has(r.id));
+    const nextRoute = notRun[0] || null;
+
+    const hasHistory = state.history.length > 0;
+
+    return `
+      <section class="screen has-nav">
+        <div class="screen-pad col-16">
+          <div class="profile-head">
+            <div class="avatar avatar-72">${esc(getInitial(user.name))}</div>
+            <div class="col-6">
+              <h1 class="t-h1">${esc(user.name)}</h1>
+              <span class="t-body">${esc(user.email || 'без email')}</span>
+              ${user.isPro
+                ? `<span class="badge badge-pro" style="margin-top:4px">PRO</span>`
+                : `<span class="badge" style="background:transparent;border:1px solid var(--border-md);color:var(--asphalt);margin-top:4px">FREE</span>`}
+            </div>
+          </div>
+
+          ${!user.isPro ? `<button class="btn-primary" data-action="go" data-screen="paywall">Открыть Hidden Pro</button>` : ''}
+        </div>
+
+        <div class="section" style="margin-top:8px">
+          <div class="card col-16">
+            <h2 class="t-h2">Твоё движение</h2>
+            <div>
+              <div class="stat-row">
+                <span class="stat-row-label">Всего километров</span>
+                <span class="stat-row-value">${totalKm.toFixed(1)} км</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-row-label">Пробежек завершено</span>
+                <span class="stat-row-value">${state.history.length}</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-row-label">Маршрутов сохранено</span>
+                <span class="stat-row-value">${state.saved.length}</span>
+              </div>
+              <div class="stat-row">
+                <span class="stat-row-label">Последнее настроение</span>
+                <span class="stat-row-value">${last ? esc(last.mood) : '—'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        ${hasHistory ? `
+        <div class="section" style="margin-top:20px">
+          <h2 class="t-h2">Карта пробежек</h2>
+          <div id="profile-map-canvas" style="width:100%;height:180px;border-radius:14px;overflow:hidden;background:#08080C;border:1px solid var(--border)"></div>
+        </div>
+        ` : ''}
+
+        ${nextRoute ? `
+        <div class="section" style="margin-top:20px">
+          <div class="card" style="display:flex;align-items:center;gap:14px;padding:16px">
+            <div style="flex:1;min-width:0">
+              <span class="t-label">Следующий шаг</span>
+              <div class="t-h2" style="margin-top:2px">${esc(nextRoute.title)}</div>
+              <div class="t-caption">${esc(nextRoute.distanceLabel)} · ${esc(nextRoute.level)}</div>
+            </div>
+            <button class="btn-ghost" data-action="open-route" data-id="${nextRoute.id}" style="white-space:nowrap">Открыть</button>
+          </div>
+        </div>
+        ` : ''}
+
+        <div class="section" style="margin-top:20px">
+          <h2 class="t-h2">Твои интересы</h2>
+          <div class="row" style="flex-wrap:wrap;gap:8px">
+            ${Object.values(prefs).length === 0
+              ? `<span class="t-body">Опрос ещё не пройден</span>`
+              : Object.values(prefs).map(v => `<span class="btn-pill" style="pointer-events:none">${esc(v)}</span>`).join('')
+            }
+          </div>
+        </div>
+
+        <div class="section" style="margin-top:20px">
+          <h2 class="t-h2">История</h2>
+          <div>
+            ${recent.length === 0
+              ? `<p class="t-body">Первая пробежка ещё впереди.</p>`
+              : recent.map(h => `
+                <div class="history-item">
+                  <div class="h-title">${esc(h.routeTitle)}</div>
+                  <div class="h-meta">${new Date(h.date).toLocaleDateString('ru-RU')} · ${esc(h.duration)} · ${esc(h.mood)}</div>
+                </div>
+              `).join('')
+            }
+          </div>
+        </div>
+
+        <div class="section" style="margin-top:24px;padding-bottom:24px">
+          <button class="btn-secondary" data-action="logout">Выйти</button>
+        </div>
+
+        ${BottomNav('profile')}
+      </section>
+    `;
+  },
+
+  /* ---------- 13. COMMUNITY ---------- */
+  community(state) {
+    return `
+      <section class="screen has-nav">
+        <div class="screen-pad col-6">
+          <h1 class="t-h1">Беги с другими</h1>
+          <p class="t-body">Клубы и совместные пробежки.</p>
+        </div>
+
+        <div class="section" style="margin-top:8px">
+          <div class="col" style="gap:12px">
+            ${COMMUNITY_EVENTS.map(ev => `
+              <div class="event-card">
+                <div class="event-thumb">
+                  <span class="event-time-badge">${esc(ev.day)} · ${esc(ev.time)}</span>
+                </div>
+                <div class="event-body">
+                  <div class="event-title">${esc(ev.title)}</div>
+                  <div class="event-meta">${esc(ev.day)}, ${esc(ev.time)}</div>
+                  <div style="display:flex;align-items:center;gap:0;margin:10px 0 4px">
+                    ${(ev.participants || []).slice(0, 4).map((p, idx) => `
+                      <div title="${esc(p.name)}" style="width:28px;height:28px;border-radius:50%;background:var(--surface);border:2px solid var(--night);display:flex;align-items:center;justify-content:center;font:600 10px/1 'Forma DJR',sans-serif;color:var(--asphalt);margin-left:${idx > 0 ? '-8px' : '0'};z-index:${4 - idx}">${esc(p.initials)}</div>
+                    `).join('')}
+                    ${ev.count > 4 ? `<div style="width:28px;height:28px;border-radius:50%;background:var(--surface);border:2px solid var(--night);display:flex;align-items:center;justify-content:center;font:500 9px/1 'Forma DJR';color:var(--asphalt);margin-left:-8px">+${ev.count - 4}</div>` : ''}
+                  </div>
+                  ${ev.lastActivity ? `<div style="font:400 12px/1.4 'Forma DJR',sans-serif;color:var(--asphalt);margin-bottom:8px">${esc(ev.lastActivity)}</div>` : ''}
+                  <div class="row-between">
+                    <span class="event-count">${ev.count} участников</span>
+                    <button class="btn-ghost" data-action="join-event" data-id="${esc(ev.id)}">Хочу присоединиться</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <p class="t-caption" style="text-align:center;padding:32px 20px;color:var(--asphalt)">
+          Живые события появятся совсем скоро 🌱
+        </p>
+
+        ${BottomNav('community')}
+      </section>
+    `;
+  }
+};
+
+  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => App.init());
+    if (document.readyState !== "loading") App.init();
+  </script>
+</body>
+</html>
